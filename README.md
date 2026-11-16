@@ -4,6 +4,8 @@ An independent data science project exploring how weather affects moth sightings
 
 **TL;DR:** In North Texas, warm spells boost moth sightings in the cool months (about +6% per °C above normal), but in summer temperature makes no difference.
 
+**[Try the live moth night forecast](https://moth-night.streamlit.app/)**
+
 ![Temperature effect by season](moths/temp_effect_by_season.png)
 *Each dot is one day. Cool-season sightings rise with warmth; warm-season sightings don't.*
 
@@ -63,7 +65,7 @@ An independent data science project exploring how weather affects moth sightings
 - [x] Daily moth counts and weather pipeline
 - [x] Event and observer bias checks
 - [x] Regression model
-- [ ] Streamlit forecast dashboard
+- [x] Streamlit forecast dashboard
 - [ ] Distinct-observer outcome measure
 - [ ] Overnight weather instead of daily averages
 

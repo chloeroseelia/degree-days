@@ -18,11 +18,7 @@ IVORY, PERI, MUTED = "#ffd68c", "#8f93f2", "#9a9288"
 
 
 def moth_count(change):
-    """How many painted moths flutter around the lights."""
-    if change >= 0.25:
-        return int(np.clip(round(2 + 5 * change), 2, 7))
-    if change >= 0.0:
-        return 1
+    """Painted moths are switched off."""
     return 0
 
 

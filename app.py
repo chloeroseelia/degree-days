@@ -8,8 +8,11 @@ import streamlit as st
 from nightlib.config import (ASSETS, COOL, EXPLAIN_CARDS, EXPLAIN_MODEL, EXPLAIN_RANGE,
                              MONTHS, SHIFT_PER_C)
 from nightlib.forecast import get_forecast
+from nightlib.hourly import get_hourly
 from nightlib.model import change_with_ci, load_model, night_stats, predict
 from nightlib.moon import moon_illum, moon_phase
+from nightlib.sky import night_sky
+from nightlib.skyview import EXPLAIN_SKY, night_panel_html, render_hours
 from nightlib.species import likely_out, load_species
 from nightlib.widgets import (card_html, date_card_html, field_guide, inject_scripts,
                               moon_html, moth_of_the_night, nights_html, open_details,
@@ -18,12 +21,20 @@ from nightlib.widgets import (card_html, date_card_html, field_guide, inject_scr
 CHIPS = ["Tonight", "Tomorrow", "This weekend"]
 
 
-def reset_conditions():
-    st.session_state["fc_id"] = st.session_state.get("fc_id", 0) + 1
+# ---------------------------------------------------------------- callbacks
+def pick_chip():
+    v = st.session_state.get("when")
+    if v is None:  # clicked off: put the previous choice back
+        v = st.session_state.get("when_last", "Tonight")
+    st.session_state["when_last"] = v
+    st.session_state["mode"] = "chip"
 
 
-def toggle_more():
-    st.session_state["more"] = not st.session_state.get("more", False)
+def pick_night(key, y, m):
+    v = st.session_state.get(key)
+    if v:
+        st.session_state["picked"] = date(y, m, int(v))
+        st.session_state["mode"] = "pick"
 
 
 def hold(key):
@@ -35,24 +46,17 @@ def hold(key):
         st.session_state[key + "_last"] = v
 
 
-def pick_chip():
-    """A chip was clicked: use it instead of any date picked in the drawer."""
-    v = st.session_state.get("when")
-    if v is not None:
-        st.session_state["when_last"] = v
-        st.session_state["mode"] = "chip"
+def reset_conditions():
+    st.session_state["fc_id"] = st.session_state.get("fc_id", 0) + 1
 
 
-def pick_night(key, y, m):
-    """A night was clicked in the Pick a date drawer."""
-    v = st.session_state.get(key)
-    if v is not None:
-        st.session_state["picked"] = date(y, m, int(v))
-        st.session_state["mode"] = "pick"
+def toggle_more():
+    st.session_state["more"] = not st.session_state.get("more", False)
 
 
+# ---------------------------------------------------------------- page
 st.set_page_config(page_title="Moth Night Forecast", page_icon="✦")
-st.markdown("<style>" + (ASSETS / "style.css").read_text(encoding="utf-8") + "</style>",
+st.markdown(f"<style>{(ASSETS / 'style.css').read_text(encoding='utf-8')}</style>",
             unsafe_allow_html=True)
 
 st.title("Moth Night Forecast")
@@ -189,9 +193,21 @@ try:
 except Exception:
     ci_lo = ci_hi = None
 
+# The dark window and the hourly temperatures. Either can fail without breaking the page.
+try:
+    sky = night_sky(sel_date)
+except Exception:
+    sky = None
+try:
+    hourly = get_hourly()
+except Exception:
+    hourly = None
+
 shift = float(np.clip(SHIFT_PER_C * temp_anom_c, -1, 1)) if month in COOL else 0.0
 
-card_slot.markdown(date_card_html(sel_date, change, TODAY, False), unsafe_allow_html=True)
+card_slot.markdown(
+    date_card_html(sel_date, change, TODAY, False) + night_panel_html(sky, hourly, sel_date),
+    unsafe_allow_html=True)
 st.markdown(moon_html(moon), unsafe_allow_html=True)
 inject_scripts(change)
 
@@ -203,6 +219,11 @@ with tab_now:
     st.caption("Compared with a dry day in the same month with normal temperature and cloud "
                "cover. The range shows how sure the model is about these conditions. A single "
                "night varies more.")
+
+    if hourly and sky:
+        st.subheader(f"Hour by hour, {sel_date:%b} {sel_date.day}")
+        if not render_hours(hourly, sky, sel_date):
+            st.caption("The hourly forecast doesn't reach that night yet.")
 
     if stats:
         st.subheader("The next seven nights")
@@ -280,4 +301,5 @@ with tab_why:
         st.write(EXPLAIN_MODEL)
         st.write(EXPLAIN_RANGE)
         st.write(EXPLAIN_CARDS)
+        st.write(EXPLAIN_SKY)
         st.markdown("[View the code and write-up on GitHub](https://github.com/chloeroseelia/degree-days)")

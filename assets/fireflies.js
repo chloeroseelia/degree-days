@@ -145,7 +145,7 @@
   }
 
   // The painted moths
-  const mc = calm ? 0 : (c.m || 0);
+  const mc = 0;
   for(let i=0;i<MAXM;i++){
    const m = moths[i], w = i < mc ? 1 : 0;
    m.vis += (w - m.vis) * Math.min(dt*0.8, 1);

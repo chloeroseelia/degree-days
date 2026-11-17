@@ -5,14 +5,15 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-from nightlib.config import (ASSETS, COOL, EXPLAIN_CARDS, EXPLAIN_MODEL, MONTHS,
-                             SHIFT_PER_C, WHEN)
+from nightlib.config import ASSETS, COOL, EXPLAIN_CARDS, EXPLAIN_MODEL, MONTHS, SHIFT_PER_C
 from nightlib.forecast import get_forecast
 from nightlib.model import load_model, night_stats, predict
 from nightlib.moon import moon_illum, moon_phase
 from nightlib.species import likely_out, load_species
 from nightlib.widgets import (card_html, date_card_html, inject_scripts, moon_html,
                               nights_html, open_details, result_html, temperature_chart)
+
+CHIPS = ["Tonight", "Tomorrow", "This weekend"]
 
 
 def reset_conditions():
@@ -32,6 +33,22 @@ def hold(key):
         st.session_state[key + "_last"] = v
 
 
+def pick_chip():
+    """A chip was clicked: use it instead of any date picked in the drawer."""
+    v = st.session_state.get("when")
+    if v is not None:
+        st.session_state["when_last"] = v
+        st.session_state["mode"] = "chip"
+
+
+def pick_night(key, y, m):
+    """A night was clicked in the Pick a date drawer."""
+    v = st.session_state.get(key)
+    if v is not None:
+        st.session_state["picked"] = date(y, m, int(v))
+        st.session_state["mode"] = "pick"
+
+
 st.set_page_config(page_title="Moth Night Forecast", page_icon="✦")
 st.markdown("<style>" + (ASSETS / "style.css").read_text(encoding="utf-8") + "</style>",
             unsafe_allow_html=True)
@@ -46,7 +63,7 @@ piv, meta = load_species()
 
 TODAY = pd.Timestamp.now(tz="America/Chicago").date()
 st.session_state.setdefault("picked", TODAY)
-st.session_state.setdefault("when", "Tonight")
+st.session_state.setdefault("mode", "chip")
 st.session_state.setdefault("when_last", "Tonight")
 st.session_state.setdefault("fc_id", 0)
 
@@ -61,23 +78,16 @@ stats = night_stats(model, normals, fc_list) if fc_list else []
 with st.container(border=True, key="inputs"):
     card_slot = st.empty()  # the date card is filled in below, once the result is known
 
-    when = st.pills("When", WHEN, selection_mode="single", key="when",
-                    label_visibility="collapsed", on_change=hold, args=("when",))
-    when = when or st.session_state["when_last"]
-    is_open = when == "Pick a date"
+    # The chips. When a night is picked in the drawer below, no chip is highlighted.
+    st.session_state["when"] = (st.session_state["when_last"]
+                                if st.session_state["mode"] == "chip" else None)
+    st.pills("When", CHIPS, selection_mode="single", key="when",
+             label_visibility="collapsed", on_change=pick_chip)
 
-    sel_date = None
-    if when == "Tonight":
-        sel_date = TODAY
-    elif when == "Tomorrow":
-        sel_date = TODAY + timedelta(days=1)
-    elif when == "This weekend":
-        sel_date = TODAY + timedelta(days=(5 - TODAY.weekday()) % 7)
-
-    # This box is always on the page. A small script in the browser opens and closes it.
+    # "Pick a date" is a normal drawer, so it opens and closes in the browser exactly like
+    # "Adjust conditions", with no page refresh.
     picked = st.session_state["picked"]
-    reveal = st.container(key="pickreveal")
-    with reveal:
+    with st.expander("Pick a date"):
         st.markdown('<div class="rv-title">Choose a month, then a night</div>',
                     unsafe_allow_html=True)
         months = [(TODAY.year + (TODAY.month - 1 + k) // 12,
@@ -95,21 +105,27 @@ with st.container(border=True, key="inputs"):
         last = calendar.monthrange(y, m)[1]
         dlabels = [str(d) for d in range(first, last + 1)]
         dkey = f"pd_{y}_{m}"
-        if (dkey not in st.session_state and (picked.year, picked.month) == (y, m)
-                and str(picked.day) in dlabels):
-            st.session_state[dkey] = str(picked.day)
-            st.session_state[dkey + "_last"] = str(picked.day)
-        day = st.pills("Night", dlabels, selection_mode="single", key=dkey,
-                       label_visibility="collapsed", on_change=hold, args=(dkey,))
-        if day:
-            st.session_state["picked"] = date(y, m, int(day))
+        keep = (str(picked.day) if st.session_state["mode"] == "pick"
+                and (picked.year, picked.month) == (y, m)
+                and str(picked.day) in dlabels else None)
+        st.session_state[dkey] = keep
+        st.pills("Night", dlabels, selection_mode="single", key=dkey,
+                 label_visibility="collapsed", on_change=pick_night, args=(dkey, y, m))
 
         good = [x for x in stats if x["chg"] >= 0.25]
         if good:
             names_ = ", ".join(f"{x['date']:%a %b} {x['date'].day}" for x in good)
             st.caption(f"Standout nights this week: {names_}.")
 
-    if is_open:
+    if st.session_state["mode"] == "chip":
+        chip = st.session_state["when_last"]
+        if chip == "Tomorrow":
+            sel_date = TODAY + timedelta(days=1)
+        elif chip == "This weekend":
+            sel_date = TODAY + timedelta(days=(5 - TODAY.weekday()) % 7)
+        else:
+            sel_date = TODAY
+    else:
         sel_date = st.session_state["picked"]
 
     month = sel_date.month
@@ -164,7 +180,7 @@ base = predict(model, month, 0.0, False, 0.0, 0.5)
 pred = predict(model, month, temp_anom_c, rainy, cloud_anom, moon)
 change = np.exp(pred - base) - 1
 
-card_slot.markdown(date_card_html(sel_date, change, TODAY, is_open), unsafe_allow_html=True)
+card_slot.markdown(date_card_html(sel_date, change, TODAY, False), unsafe_allow_html=True)
 st.markdown(moon_html(moon), unsafe_allow_html=True)
 inject_scripts(change)
 

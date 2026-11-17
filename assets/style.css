@@ -50,30 +50,9 @@ h3 {margin-top: 0.6rem !important;}
     background: #ffd68c !important; border: 1px solid #ffd68c !important; color: #1e2946 !important;
 }
 
-/* "Pick a date": closed by default, eases open when the script adds .dd-open.
-   These rules never change, so the slow motion is never interrupted by a re-run. */
-.st-key-pickreveal {
-    overflow: hidden;
-    max-height: 0; opacity: 0; transform: translateY(-14px); filter: blur(5px);
-    padding-top: 0; margin-top: -1rem;
-    border-top: 1px dashed transparent;
-    pointer-events: none; visibility: hidden;
-    transition: max-height 1.5s cubic-bezier(0.4, 0, 0.2, 1), opacity 1.2s ease,
-                transform 1.5s cubic-bezier(0.4, 0, 0.2, 1), filter 1.2s ease,
-                padding-top 1.5s ease, margin-top 1.5s ease,
-                border-top-color 1.5s ease, visibility 0s linear 1.5s;
-}
-.st-key-pickreveal.dd-open {
-    max-height: 420px; opacity: 1; transform: translateY(0); filter: blur(0);
-    padding-top: 0.8rem; margin-top: 0.5rem;
-    border-top-color: rgba(255,214,140,0.28);
-    pointer-events: auto; visibility: visible;
-    transition: max-height 1.5s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 1.3s ease,
-                transform 1.5s cubic-bezier(0.22, 0.61, 0.36, 1), filter 1.3s ease,
-                padding-top 1.5s ease, margin-top 1.5s ease,
-                border-top-color 1.5s ease, visibility 0s linear 0s;
-}
+/* The Pick a date drawer is a normal expander, so it picks up the drawer style below. */
 .rv-title {font-size: 0.8rem; color: #a9a58f; margin: 0 0 0.4rem 0; letter-spacing: 0.4px;}
+.dcard {min-height: 6.4rem;}
 
 /* the big result card */
 .result-card {

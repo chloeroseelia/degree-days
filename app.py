@@ -5,10 +5,14 @@ import pandas as pd
 import statsmodels.formula.api as smf
 import streamlit as st
 
-DATA = Path(__file__).parent / "moths" / "moths_with_weather.csv"
+HERE = Path(__file__).parent
+DATA = HERE / "moths" / "moths_with_weather.csv"
+SPECIES_CSV = HERE / "moths" / "species_monthly_full.csv"
+FAMILY_CSV = HERE / "moths" / "species_families.csv"
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
           "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 COOL = [10, 11, 12, 1, 2, 3, 4]
+SHIFT_PER_C = 0.15  # assumption: months of seasonal shift per degree C, cool months only
 
 
 @st.cache_resource
@@ -41,6 +45,18 @@ def load_model():
     return model, normals
 
 
+@st.cache_data
+def load_species():
+    d = pd.read_csv(SPECIES_CSV)
+    f = pd.read_csv(FAMILY_CSV)
+    d = d.merge(f, on="species", how="left")
+    d["name"] = d["common_name"].fillna(d["species"])
+    piv = d.pivot_table(index="species", columns="month",
+                        values="count", aggfunc="sum").fillna(0)
+    meta = d.drop_duplicates("species").set_index("species")[["name", "family"]]
+    return piv, meta
+
+
 def predict(model, month, temp_anom_c, rainy, cloud_anom, moon):
     row = pd.DataFrame([{
         "month": month,
@@ -53,6 +69,30 @@ def predict(model, month, temp_anom_c, rainy, cloud_anom, moon):
         "moon": moon,
     }])
     return float(model.predict(row).iloc[0])
+
+
+def likely_out(piv, meta, month, shift, n=8):
+    pos = (month - 1) + shift
+    lo = int(np.floor(pos))
+    frac = pos - lo
+    a = piv[(lo % 12) + 1]
+    b = piv[((lo + 1) % 12) + 1]
+    score = (a * (1 - frac) + b * frac).sort_values(ascending=False).head(n)
+    out = []
+    for sp, s in score.items():
+        row = piv.loc[sp]
+        cur, nxt, prv = row[month], row[month % 12 + 1], row[(month - 2) % 12 + 1]
+        if cur >= 0.8 * row.max():
+            tag = "peaking"
+        elif nxt > cur * 1.3:
+            tag = "building"
+        elif prv > cur * 1.3:
+            tag = "fading"
+        else:
+            tag = "in flight"
+        out.append((meta.loc[sp, "name"], sp, meta.loc[sp, "family"], s, tag))
+    top = max(o[3] for o in out) or 1
+    return [(nm, sci, fam, s / top, tag) for nm, sci, fam, s, tag in out]
 
 
 st.set_page_config(page_title="Moth Night Forecast", page_icon="✦")
@@ -84,6 +124,20 @@ h1 {text-align: center; font-size: 3rem !important;}
 .result-number {font-family: 'Cormorant Garamond', Georgia, serif;
                 font-size: 4.2rem; font-weight: 600; line-height: 1.1;}
 .result-label {font-size: 1rem; opacity: 0.85; margin-top: 0.4rem; letter-spacing: 1px;}
+.moth-card {
+    border-radius: 16px; padding: 1rem 0.9rem; margin-bottom: 0.8rem; min-height: 8.5rem;
+    background: radial-gradient(circle at 50% 0%, #1d2658 0%, #141c3d 80%);
+    border: 1px solid rgba(216,201,163,0.14);
+}
+.moth-name {font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.25rem;
+            font-weight: 600; line-height: 1.15; color: #efe6cf;}
+.moth-sci {font-size: 0.75rem; font-style: italic; opacity: 0.6; margin-top: 0.15rem;}
+.moth-bar {height: 6px; border-radius: 3px; background: rgba(255,255,255,0.08);
+           margin: 0.7rem 0 0.4rem 0; overflow: hidden;}
+.moth-fill {height: 100%; border-radius: 3px;
+            background: linear-gradient(90deg, #8f93f2, #e2cda0);}
+.moth-tag {font-size: 0.72rem; letter-spacing: 1px; text-transform: uppercase;
+           color: #d8c9a3; opacity: 0.9;}
 </style>
 """, unsafe_allow_html=True)
 
@@ -93,6 +147,7 @@ st.markdown('<div class="subtitle">How good will moth-watching be in Dallas-Fort
             unsafe_allow_html=True)
 
 model, normals = load_model()
+piv, meta = load_species()
 
 with st.container(border=True):
     col1, col2 = st.columns(2)
@@ -143,6 +198,23 @@ st.caption("Compared with a dry day in the same month with normal temperature an
 if change >= 0.25:
     st.info("Worth setting up a light and a white sheet tonight.")
 
+# Likely out tonight
+shift = float(np.clip(SHIFT_PER_C * temp_anom_c, -1, 1)) if month in COOL else 0.0
+st.subheader("Likely out tonight")
+st.caption("Most often photographed in this month, 2020-2025. "
+           "Not a count of how many moths there are.")
+cards = likely_out(piv, meta, month, shift)
+for start in (0, 4):
+    cols = st.columns(4)
+    for col, (nm, sci, fam, frac, tag) in zip(cols, cards[start:start + 4]):
+        with col:
+            st.markdown(
+                f'<div class="moth-card"><div class="moth-name">{nm}</div>'
+                f'<div class="moth-sci">{sci} · {fam}</div>'
+                f'<div class="moth-bar"><div class="moth-fill" style="width:{frac*100:.0f}%"></div></div>'
+                f'<div class="moth-tag">{tag}</div></div>',
+                unsafe_allow_html=True)
+
 st.subheader(f"How temperature changes things in {month_name}")
 lo = max(-5, int(round(normal_f)) - 25)
 hi = min(112, int(round(normal_f)) + 25)
@@ -162,11 +234,16 @@ else:
 
 with st.expander("How does this work?"):
     st.write(
-        "This is a regression model trained on iNaturalist moth sightings in the "
-        "Dallas-Fort Worth area from 2020 to 2025, matched with daily weather from "
-        "Open-Meteo. It predicts each day's share of all iNaturalist observations "
-        "that were moths, after removing City Nature Challenge and National Moth "
-        "Week days. The temperature is the daily average (day and night combined), "
-        "not the high. Sightings reflect observer behavior as well as moth activity, "
-        "so treat this as a statistical estimate, not a guarantee.")
+        "The forecast card comes from a regression model trained on iNaturalist moth "
+        "sightings in the Dallas-Fort Worth area from 2020 to 2025, matched with daily "
+        "weather from Open-Meteo. It predicts each day's share of all iNaturalist "
+        "observations that were moths, after removing City Nature Challenge and "
+        "National Moth Week days. Temperature is the daily average, not the high.")
+    st.write(
+        "The species cards rank the 80 most-photographed moths by how often each was "
+        "photographed in the chosen month. In the cool months, a warm spell shifts the "
+        "ranking toward the following month's moths and a cold snap shifts it back. "
+        "The size of that shift (about 4 to 5 days per °C) is an assumption, not a "
+        "fitted value. Sightings reflect observer behavior as well as moth activity, "
+        "so treat everything here as a statistical estimate, not a guarantee.")
     st.markdown("[View the code and write-up on GitHub](https://github.com/chloeroseelia/degree-days)")

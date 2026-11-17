@@ -1,0 +1,721 @@
+month,species,common_name,count,month_total
+1,Hypena scabra,Green Cloverworm Moth,85,605
+1,Udea rubigalis,Celery Leaftier Moth,50,605
+1,Antheraea polyphemus,Polyphemus Moth,43,605
+1,Plutella xylostella,Diamondback Moth,42,605
+1,Thyridopteryx ephemeraeformis,Evergreen Bagworm Moth,37,605
+1,Galgula partita,Wedgling Moth,33,605
+1,Paleacrita vernata,Spring Cankerworm Moth,33,605
+1,Estigmene acrea,Salt Marsh Moth,23,605
+1,Orthonama obstipata,Gem Moth,19,605
+1,Phigalia denticulata,Toothed Phigalia Moth,15,605
+1,Parectopa bumeliella,,14,605
+1,Megalopyge opercularis,Southern Flannel Moth,11,605
+1,Iridopsis defectaria,Brown-shaded Gray,11,605
+1,Pseudaletia unipuncta,Armyworm Moth,11,605
+1,Emmelina monodactyla,Morning-glory Plume Moth,8,605
+1,Scythris trivinctella,Banded Scythris Moth,8,605
+1,Marmara smilacisella,,8,605
+1,Spodoptera ornithogalli,Yellow-striped Armyworm Moth,7,605
+1,Rachiplusia ou,Gray Looper Moth,7,605
+1,Nomophila nearctica,Lucerne Moth,6,605
+1,Phoberia atomaris,Common Oak Moth,6,605
+1,Plodia interpunctella,Indian-Meal Moth,5,605
+1,Megalographa biloba,Bilobed Looper Moth,5,605
+1,Costaconvexa centrostrigaria,Bent-lined Carpet,5,605
+1,Apantesis arge,Arge Moth,5,605
+1,Caenurgina erechtea,Forage Looper Moth,4,605
+1,Dichomeris ligulella,Palmerworm Moth,4,605
+1,Peridroma saucia,Variegated Cutworm Moth,4,605
+1,Phigalia strigataria,Small Phigalia Moth,4,605
+1,Leptostales pannaria,Pannaria Wave,4,605
+1,Gretchena bolliana,Pecan Bud Moth,4,605
+1,Zale lunata,Lunate Zale Moth,3,605
+1,Eupithecia miserulata,Common Eupithecia Moth,3,605
+1,Sunira bicolorago,Bicolored Sallow,3,605
+1,Anicla infecta,Green Cutworm Moth,3,605
+1,Gnorimoschema saphirinella,,3,605
+1,Anagrapha falcifera,Celery Looper Moth,2,605
+1,Hypercompe scribonia,Giant Leopard Moth,2,605
+1,Cisseps fulvicollis,Yellow-collared Scape Moth,2,605
+1,Plusiodonta compressipalpis,Moonseed Moth,2,605
+1,Agrotis ipsilon,Ipsilon Dart Moth,2,605
+1,Tolype velleda,Large Tolype Moth,2,605
+1,Chrysodeixis includens,Soybean Looper Moth,2,605
+1,Feltia subterranea,Subterranean Dart,2,605
+1,Bedellia somnulentella,Morning-glory Leafminer Moth,2,605
+1,Moodna ostrinella,Darker Moodna Moth,2,605
+1,Clepsis virescana,Greenish Apple Moth,2,605
+1,Pseudexentera hodsoni,,2,605
+1,Chimoptesis pennsylvaniana,Filigreed Moth,2,605
+1,Gracilaria quinquistrigella,,2,605
+1,Hyles lineata,White-lined Sphinx,1,605
+1,Spilosoma virginica,Virginian Tiger Moth,1,605
+1,Xylophanes tersa,Tersa Sphinx,1,605
+1,Orgyia leucostigma,White-marked Tussock Moth,1,605
+1,Agrius cingulata,Pink-spotted Hawkmoth,1,605
+1,Uresiphita reversalis,Genista Broom Moth,1,605
+1,Spodoptera frugiperda,Fall Armyworm Moth,1,605
+1,Dolba hyloeus,Pawpaw Sphinx,1,605
+1,Acronicta americana,American Dagger,1,605
+1,Cydia latiferreana,Filbertworm Moth,1,605
+2,Hypena scabra,Green Cloverworm Moth,118,1319
+2,Paleacrita vernata,Spring Cankerworm Moth,116,1319
+2,Udea rubigalis,Celery Leaftier Moth,85,1319
+2,Phigalia strigataria,Small Phigalia Moth,65,1319
+2,Thyridopteryx ephemeraeformis,Evergreen Bagworm Moth,59,1319
+2,Plutella xylostella,Diamondback Moth,50,1319
+2,Phoberia atomaris,Common Oak Moth,47,1319
+2,Galgula partita,Wedgling Moth,47,1319
+2,Pseudaletia unipuncta,Armyworm Moth,47,1319
+2,Psychomorpha epimenis,Grapevine Epimenis Moth,42,1319
+2,Antheraea polyphemus,Polyphemus Moth,37,1319
+2,Peridroma saucia,Variegated Cutworm Moth,29,1319
+2,Caenurgina erechtea,Forage Looper Moth,27,1319
+2,Megalographa biloba,Bilobed Looper Moth,26,1319
+2,Rachiplusia ou,Gray Looper Moth,25,1319
+2,Estigmene acrea,Salt Marsh Moth,22,1319
+2,Psaphida rolandi,Roland's Sallow,21,1319
+2,Eupithecia miserulata,Common Eupithecia Moth,20,1319
+2,Zale lunata,Lunate Zale Moth,16,1319
+2,Costaconvexa centrostrigaria,Bent-lined Carpet,16,1319
+2,Nomophila nearctica,Lucerne Moth,14,1319
+2,Phigalia denticulata,Toothed Phigalia Moth,14,1319
+2,Isturgia dislocaria,Pale-veined Isturgia,14,1319
+2,Hyles lineata,White-lined Sphinx,13,1319
+2,Plusiodonta compressipalpis,Moonseed Moth,13,1319
+2,Spodoptera ornithogalli,Yellow-striped Armyworm Moth,12,1319
+2,Orthonama obstipata,Gem Moth,12,1319
+2,Pseudexentera hodsoni,,12,1319
+2,Enaemia subfervens,Speckled Lactura,11,1319
+2,Chimoptesis pennsylvaniana,Filigreed Moth,10,1319
+2,Lycia ypsilon,Woolly Gray Moth,9,1319
+2,Psaphida resumens,Figure-eight Sallow,9,1319
+2,Anicla infecta,Green Cutworm Moth,9,1319
+2,Platynota rostrana,Omnivorous Platynota Moth,9,1319
+2,Anagrapha falcifera,Celery Looper Moth,8,1319
+2,Atteva aurea,Ailanthus Webworm Moth,8,1319
+2,Dichomeris ligulella,Palmerworm Moth,8,1319
+2,Iridopsis defectaria,Brown-shaded Gray,8,1319
+2,Episemasia cervinaria,Fawn Ruddy,8,1319
+2,Agrotis ipsilon,Ipsilon Dart Moth,7,1319
+2,Morrisonia mucens,Gray Woodgrain Moth,7,1319
+2,Megalopyge opercularis,Southern Flannel Moth,6,1319
+2,Plodia interpunctella,Indian-Meal Moth,6,1319
+2,Scythris trivinctella,Banded Scythris Moth,6,1319
+2,Hyphantria cunea,Fall Webworm Moth,5,1319
+2,Emmelina monodactyla,Morning-glory Plume Moth,5,1319
+2,Elaphria grata,Grateful Midget,5,1319
+2,Copivaleria grotei,Grote's Sallow,5,1319
+2,Bulia deducta,Deduced Graphic,5,1319
+2,Leptostales pannaria,Pannaria Wave,5,1319
+2,Parectopa bumeliella,,5,1319
+2,Phyllodesma americana,American Lappet Moth,4,1319
+2,Phigalia titea,Half-wing Moth,4,1319
+2,Meganola minuscula,Confused Meganola Moth,4,1319
+2,Prionoxystus macmurtrei,Little Carpenterworm Moth,4,1319
+2,Gretchena bolliana,Pecan Bud Moth,4,1319
+2,Loxostege cereralis,Alfalfa Webworm Moth,3,1319
+2,Clepsis peritana,Garden Tortrix,3,1319
+2,Feltia subterranea,Subterranean Dart,3,1319
+2,Lineodes interrupta,Interrupted Lineodes Moth,3,1319
+3,Pseudothyris sepulchralis,Mournful Thyris Moth,273,5403
+3,Hyles lineata,White-lined Sphinx,265,5403
+3,Estigmene acrea,Salt Marsh Moth,216,5403
+3,Isturgia dislocaria,Pale-veined Isturgia,200,5403
+3,Pseudaletia unipuncta,Armyworm Moth,184,5403
+3,Udea rubigalis,Celery Leaftier Moth,163,5403
+3,Antheraea polyphemus,Polyphemus Moth,151,5403
+3,Hypena scabra,Green Cloverworm Moth,140,5403
+3,Phoberia atomaris,Common Oak Moth,130,5403
+3,Caenurgina erechtea,Forage Looper Moth,129,5403
+3,Alypia octomaculata,Eight-spotted Forester Moth,124,5403
+3,Galgula partita,Wedgling Moth,124,5403
+3,Nomophila nearctica,Lucerne Moth,106,5403
+3,Peridroma saucia,Variegated Cutworm Moth,82,5403
+3,Maliattha synochitis,Black-dotted Glyph,76,5403
+3,Hemaris diffinis,Snowberry Clearwing,73,5403
+3,Megalographa biloba,Bilobed Looper Moth,71,5403
+3,Enaemia subfervens,Speckled Lactura,71,5403
+3,Psychomorpha epimenis,Grapevine Epimenis Moth,69,5403
+3,Thyridopteryx ephemeraeformis,Evergreen Bagworm Moth,65,5403
+3,Hyphantria cunea,Fall Webworm Moth,59,5403
+3,Achyra rantalis,Garden Webworm Moth,59,5403
+3,Actias luna,North American Luna Moth,55,5403
+3,Nadata gibbosa,White-dotted Prominent,54,5403
+3,Plusiodonta compressipalpis,Moonseed Moth,53,5403
+3,Paleacrita vernata,Spring Cankerworm Moth,51,5403
+3,Costaconvexa centrostrigaria,Bent-lined Carpet,48,5403
+3,Prionoxystus robiniae,Carpenterworm Moth,47,5403
+3,Ceratomia hageni,Hagen's Sphinx,46,5403
+3,Diastictis fracturalis,Fractured Western Snout,43,5403
+3,Phyllodesma americana,American Lappet Moth,41,5403
+3,Malacosoma americana,Eastern Tent Caterpillar Moth,41,5403
+3,Phigalia strigataria,Small Phigalia Moth,41,5403
+3,Plutella xylostella,Diamondback Moth,40,5403
+3,Elaphria chalcedonia,Chalcedony Midget,39,5403
+3,Lycia ypsilon,Woolly Gray Moth,38,5403
+3,Euerythra phasma,Red-tailed Specter Moth,37,5403
+3,Rachiplusia ou,Gray Looper Moth,37,5403
+3,Zale lunata,Lunate Zale Moth,36,5403
+3,Elaphria grata,Grateful Midget,36,5403
+3,Clepsis peritana,Garden Tortrix,34,5403
+3,Chimoptesis pennsylvaniana,Filigreed Moth,33,5403
+3,Deidamia inscriptum,Lettered Sphinx,30,5403
+3,Anicla infecta,Green Cutworm Moth,29,5403
+3,Eupithecia miserulata,Common Eupithecia Moth,28,5403
+3,Chlorochlamys chloroleucaria,Blackberry Looper Moth,28,5403
+3,Manduca quinquemaculatus,Five-spotted Hawk Moth,28,5403
+3,Pseudexentera hodsoni,,28,5403
+3,Psaphida resumens,Figure-eight Sallow,27,5403
+3,Psaphida rolandi,Roland's Sallow,27,5403
+3,Agrotis ipsilon,Ipsilon Dart Moth,26,5403
+3,Orthonama obstipata,Gem Moth,26,5403
+3,Lochmaeus bilineata,Double-lined Prominent,26,5403
+3,Ceratomia undulosa,Waved Sphinx,25,5403
+3,Elaphria festivoides,Festive Midget,25,5403
+3,Maliattha concinnimacula,Red-spotted Glyph,25,5403
+3,Phaeoura quernaria,American Oak Beauty,24,5403
+3,Litodonta hydromeli,Harvey's Prominent,23,5403
+3,Episemasia cervinaria,Fawn Ruddy,23,5403
+3,Feltia subterranea,Subterranean Dart,22,5403
+4,Malacosoma disstria,Forest Tent Caterpillar Moth,1329,16138
+4,Estigmene acrea,Salt Marsh Moth,1155,16138
+4,Hyles lineata,White-lined Sphinx,970,16138
+4,Hypena scabra,Green Cloverworm Moth,427,16138
+4,Udea rubigalis,Celery Leaftier Moth,393,16138
+4,Archips argyrospila,Fruit-tree Leafroller Moth,346,16138
+4,Melipotis indomita,Indomitable Graphic Moth,319,16138
+4,Achyra rantalis,Garden Webworm Moth,291,16138
+4,Maliattha synochitis,Black-dotted Glyph,282,16138
+4,Nomophila nearctica,Lucerne Moth,277,16138
+4,Galgula partita,Wedgling Moth,272,16138
+4,Peridroma saucia,Variegated Cutworm Moth,228,16138
+4,Plusiodonta compressipalpis,Moonseed Moth,191,16138
+4,Prionoxystus robiniae,Carpenterworm Moth,188,16138
+4,Costaconvexa centrostrigaria,Bent-lined Carpet,180,16138
+4,Lacinipolia laudabilis,Laudable Arches,164,16138
+4,Isturgia dislocaria,Pale-veined Isturgia,162,16138
+4,Alypia octomaculata,Eight-spotted Forester Moth,154,16138
+4,Hemaris diffinis,Snowberry Clearwing,148,16138
+4,Caenurgina erechtea,Forage Looper Moth,143,16138
+4,Hyphantria cunea,Fall Webworm Moth,130,16138
+4,Rachiplusia ou,Gray Looper Moth,130,16138
+4,Acronicta rubricoma,Hackberry Dagger,129,16138
+4,Ceratomia hageni,Hagen's Sphinx,128,16138
+4,Parapediasia teterrellus,Bluegrass Webworm Moth,121,16138
+4,Antheraea polyphemus,Polyphemus Moth,117,16138
+4,Megalographa biloba,Bilobed Looper Moth,115,16138
+4,Anicla infecta,Green Cutworm Moth,115,16138
+4,Pseudaletia unipuncta,Armyworm Moth,106,16138
+4,Pseudothyris sepulchralis,Mournful Thyris Moth,104,16138
+4,Eupithecia miserulata,Common Eupithecia Moth,97,16138
+4,Ceratomia undulosa,Waved Sphinx,95,16138
+4,Amorpha juglandis,Walnut Sphinx,93,16138
+4,Thyridopteryx ephemeraeformis,Evergreen Bagworm Moth,93,16138
+4,Acleris semipurpurana,Oak Leafshredder Moth,92,16138
+4,Spilosoma virginica,Virginian Tiger Moth,91,16138
+4,Phyllodesma americana,American Lappet Moth,91,16138
+4,Orgyia leucostigma,White-marked Tussock Moth,90,16138
+4,Clepsis peritana,Garden Tortrix,89,16138
+4,Spodoptera ornithogalli,Yellow-striped Armyworm Moth,87,16138
+4,Feltia subterranea,Subterranean Dart,87,16138
+4,Atteva aurea,Ailanthus Webworm Moth,79,16138
+4,Idia aemula,Common Idia Moth,77,16138
+4,Petrophila jaliscalis,Jalisco Petrophila,76,16138
+4,Pyrausta laticlavia,Southern Purple Mint Moth,75,16138
+4,Phosphila miselioides,Spotted Phosphila Moth,74,16138
+4,Melipotis jucunda,Merry Graphic Moth,72,16138
+4,Pyrausta inornatalis,Inornate Pyrausta Moth,72,16138
+4,Iridopsis defectaria,Brown-shaded Gray,71,16138
+4,Euchromius ocellea,Belted Grass-veneer,71,16138
+4,Lacinipolia erecta,Erect Arches,70,16138
+4,Nadata gibbosa,White-dotted Prominent,68,16138
+4,Urola nivalis,Snowy Urola Moth,67,16138
+4,Isogona tenuis,Thin-lined Owlet,67,16138
+4,Clepsis virescana,Greenish Apple Moth,67,16138
+4,Archips grisea,Gray Archips Moth,66,16138
+4,Deidamia inscriptum,Lettered Sphinx,64,16138
+4,Chlorochlamys chloroleucaria,Blackberry Looper Moth,64,16138
+4,Diastictis fracturalis,Fractured Western Snout,64,16138
+4,Actias luna,North American Luna Moth,63,16138
+5,Estigmene acrea,Salt Marsh Moth,1299,11515
+5,Hyles lineata,White-lined Sphinx,552,11515
+5,Malacosoma disstria,Forest Tent Caterpillar Moth,241,11515
+5,Achyra rantalis,Garden Webworm Moth,236,11515
+5,Melipotis indomita,Indomitable Graphic Moth,197,11515
+5,Galgula partita,Wedgling Moth,194,11515
+5,Plusiodonta compressipalpis,Moonseed Moth,179,11515
+5,Hemaris diffinis,Snowberry Clearwing,166,11515
+5,Costaconvexa centrostrigaria,Bent-lined Carpet,162,11515
+5,Cisseps fulvicollis,Yellow-collared Scape Moth,161,11515
+5,Caenurgina erechtea,Forage Looper Moth,160,11515
+5,Hypena scabra,Green Cloverworm Moth,151,11515
+5,Udea rubigalis,Celery Leaftier Moth,151,11515
+5,Spodoptera ornithogalli,Yellow-striped Armyworm Moth,143,11515
+5,Amorpha juglandis,Walnut Sphinx,121,11515
+5,Archips argyrospila,Fruit-tree Leafroller Moth,118,11515
+5,Atteva aurea,Ailanthus Webworm Moth,115,11515
+5,Elophila obliteralis,Waterlily Leafcutter Moth,113,11515
+5,Nomophila nearctica,Lucerne Moth,107,11515
+5,Peridroma saucia,Variegated Cutworm Moth,104,11515
+5,Diastictis fracturalis,Fractured Western Snout,98,11515
+5,Clepsis peritana,Garden Tortrix,92,11515
+5,Pleuroprucha insulsaria,Common Tan Wave,91,11515
+5,Spilosoma virginica,Virginian Tiger Moth,89,11515
+5,Hyphantria cunea,Fall Webworm Moth,88,11515
+5,Pyrausta inornatalis,Inornate Pyrausta Moth,87,11515
+5,Eichlinia calabaza,Southwestern Squash Vine Borer,86,11515
+5,Anicla infecta,Green Cutworm Moth,82,11515
+5,Apantesis arge,Arge Moth,82,11515
+5,Palpita quadristigmalis,Four-spotted Palpita Moth,80,11515
+5,Catocala micronympha,Little Nymph Underwing,80,11515
+5,Pyrausta laticlavia,Southern Purple Mint Moth,79,11515
+5,Pyrausta pseuderosnealis,Yellow-banded Pyrausta,77,11515
+5,Zale lunata,Lunate Zale Moth,76,11515
+5,Feltia subterranea,Subterranean Dart,71,11515
+5,Acronicta rubricoma,Hackberry Dagger,71,11515
+5,Prionoxystus robiniae,Carpenterworm Moth,70,11515
+5,Lacinipolia laudabilis,Laudable Arches,68,11515
+5,Acrolophus arcanella,Arcane Grass Tubeworm Moth,66,11515
+5,Petrophila jaliscalis,Jalisco Petrophila,66,11515
+5,Automeris io,Io Moth,65,11515
+5,Melipotis jucunda,Merry Graphic Moth,65,11515
+5,Uresiphita reversalis,Genista Broom Moth,64,11515
+5,Idia aemula,Common Idia Moth,64,11515
+5,Urola nivalis,Snowy Urola Moth,63,11515
+5,Archips grisea,Gray Archips Moth,62,11515
+5,Maliattha synochitis,Black-dotted Glyph,58,11515
+5,Elaphria chalcedonia,Chalcedony Midget,58,11515
+5,Euclea incisa,Green Oak-Slug Moth,57,11515
+5,Hypsopygia olinalis,Yellow-fringed Dolichomia Moth,57,11515
+5,Megalopyge opercularis,Southern Flannel Moth,56,11515
+5,Acronicta americana,American Dagger,54,11515
+5,Cyclophora nanaria,Dwarf Tawny Wave,51,11515
+5,Pseudaletia unipuncta,Armyworm Moth,51,11515
+5,Cosmia calami,American Dun-bar Moth,49,11515
+5,Prochoerodes lineola,Large Maple Spanworm Moth,49,11515
+5,Bulia deducta,Deduced Graphic,49,11515
+5,Epiblema strenuana,Ragweed Borer Moth,48,11515
+5,Tarache aprica,Exposed Bird Dropping Moth,48,11515
+5,Catocala ilia,Ilia Underwing,47,11515
+6,Plusiodonta compressipalpis,Moonseed Moth,243,9266
+6,Spodoptera ornithogalli,Yellow-striped Armyworm Moth,241,9266
+6,Melipotis indomita,Indomitable Graphic Moth,229,9266
+6,Achyra rantalis,Garden Webworm Moth,227,9266
+6,Hyles lineata,White-lined Sphinx,218,9266
+6,Estigmene acrea,Salt Marsh Moth,217,9266
+6,Hemaris diffinis,Snowberry Clearwing,194,9266
+6,Hyphantria cunea,Fall Webworm Moth,180,9266
+6,Palpita quadristigmalis,Four-spotted Palpita Moth,170,9266
+6,Galgula partita,Wedgling Moth,168,9266
+6,Feltia subterranea,Subterranean Dart,149,9266
+6,Pleuroprucha insulsaria,Common Tan Wave,147,9266
+6,Catocala maestosa,Sad Underwing,144,9266
+6,Elophila obliteralis,Waterlily Leafcutter Moth,141,9266
+6,Anicla infecta,Green Cutworm Moth,131,9266
+6,Atteva aurea,Ailanthus Webworm Moth,123,9266
+6,Cisseps fulvicollis,Yellow-collared Scape Moth,110,9266
+6,Pyrausta inornatalis,Inornate Pyrausta Moth,109,9266
+6,Amorpha juglandis,Walnut Sphinx,108,9266
+6,Idia aemula,Common Idia Moth,107,9266
+6,Manduca sexta,Carolina Sphinx,104,9266
+6,Spilosoma virginica,Virginian Tiger Moth,96,9266
+6,Helicoverpa zea,Corn Earworm Moth,93,9266
+6,Caenurgina erechtea,Forage Looper Moth,90,9266
+6,Pyrausta laticlavia,Southern Purple Mint Moth,87,9266
+6,Parapediasia teterrellus,Bluegrass Webworm Moth,87,9266
+6,Clepsis peritana,Garden Tortrix,73,9266
+6,Costaconvexa centrostrigaria,Bent-lined Carpet,73,9266
+6,Hileithia magualis,Magician Moth,71,9266
+6,Elaphria chalcedonia,Chalcedony Midget,68,9266
+6,Acrolophus cressoni,Cresson's Grass Tubeworm Moth,67,9266
+6,Apantesis arge,Arge Moth,65,9266
+6,Bulia deducta,Deduced Graphic,62,9266
+6,Synchlora frondaria,Southern Emerald,61,9266
+6,Ogdoconta cinereola,Common Pinkband,60,9266
+6,Diastictis fracturalis,Fractured Western Snout,57,9266
+6,Petrophila jaliscalis,Jalisco Petrophila,57,9266
+6,Uresiphita reversalis,Genista Broom Moth,56,9266
+6,Idia americalis,American Idia Moth,56,9266
+6,Urola nivalis,Snowy Urola Moth,55,9266
+6,Catocala agrippina,Agrippina Underwing,53,9266
+6,Eumarozia malachitana,Sculptured Moth,52,9266
+6,Petrophila bifascialis,Two-banded Petrophila,51,9266
+6,Palpita freemanalis,Freeman's Palpita Moth,51,9266
+6,Darapsa myron,Virginia Creeper Sphinx,50,9266
+6,Pseudaletia unipuncta,Armyworm Moth,50,9266
+6,Isogona tenuis,Thin-lined Owlet,49,9266
+6,Ceratomia hageni,Hagen's Sphinx,48,9266
+6,Catocala ilia,Ilia Underwing,47,9266
+6,Thyridopteryx ephemeraeformis,Evergreen Bagworm Moth,45,9266
+6,Tetanolita mynesalis,Smoky Tetanolita Moth,45,9266
+6,Cyclophora nanaria,Dwarf Tawny Wave,45,9266
+6,Tarache aprica,Exposed Bird Dropping Moth,45,9266
+6,Acrolophus arcanella,Arcane Grass Tubeworm Moth,44,9266
+6,Iridopsis defectaria,Brown-shaded Gray,44,9266
+6,Lineodes integra,Eggplant Leafroller Moth,43,9266
+6,Marimatha nigrofimbria,Black-bordered Lemon Moth,43,9266
+6,Euclea incisa,Green Oak-Slug Moth,43,9266
+6,Prochoerodes lineola,Large Maple Spanworm Moth,41,9266
+6,Chlorochlamys chloroleucaria,Blackberry Looper Moth,40,9266
+7,Catocala maestosa,Sad Underwing,429,14855
+7,Anicla infecta,Green Cutworm Moth,381,14855
+7,Elophila obliteralis,Waterlily Leafcutter Moth,374,14855
+7,Plusiodonta compressipalpis,Moonseed Moth,339,14855
+7,Achyra rantalis,Garden Webworm Moth,335,14855
+7,Cydia latiferreana,Filbertworm Moth,319,14855
+7,Atteva aurea,Ailanthus Webworm Moth,295,14855
+7,Acrolophus cressoni,Cresson's Grass Tubeworm Moth,254,14855
+7,Spodoptera ornithogalli,Yellow-striped Armyworm Moth,244,14855
+7,Helicoverpa zea,Corn Earworm Moth,227,14855
+7,Palpita freemanalis,Freeman's Palpita Moth,224,14855
+7,Melipotis indomita,Indomitable Graphic Moth,186,14855
+7,Marimatha nigrofimbria,Black-bordered Lemon Moth,185,14855
+7,Hemaris diffinis,Snowberry Clearwing,185,14855
+7,Amorpha juglandis,Walnut Sphinx,181,14855
+7,Synchlora frondaria,Southern Emerald,179,14855
+7,Pyrausta laticlavia,Southern Purple Mint Moth,175,14855
+7,Manduca sexta,Carolina Sphinx,172,14855
+7,Galgula partita,Wedgling Moth,171,14855
+7,Hymenia perspectalis,Spotted Beet Webworm Moth,166,14855
+7,Leptostales pannaria,Pannaria Wave,164,14855
+7,Idia aemula,Common Idia Moth,162,14855
+7,Spodoptera frugiperda,Fall Armyworm Moth,156,14855
+7,Hileithia magualis,Magician Moth,152,14855
+7,Clepsis peritana,Garden Tortrix,147,14855
+7,Lineodes integra,Eggplant Leafroller Moth,145,14855
+7,Tripudia quadrifera,Harp-winged Tripudia Moth,138,14855
+7,Pleuroprucha insulsaria,Common Tan Wave,136,14855
+7,Euchromius ocellea,Belted Grass-veneer,134,14855
+7,Ostrinia penitalis,American Lotus Borer Moth,131,14855
+7,Polyhymno luteostrigella,Polyhymno Moth,128,14855
+7,Parapediasia teterrellus,Bluegrass Webworm Moth,127,14855
+7,Hyphantria cunea,Fall Webworm Moth,126,14855
+7,Isogona tenuis,Thin-lined Owlet,118,14855
+7,Cisseps fulvicollis,Yellow-collared Scape Moth,116,14855
+7,Diastictis fracturalis,Fractured Western Snout,113,14855
+7,Conchylodes ovulalis,Zebra Conchylodes Moth,111,14855
+7,Estigmene acrea,Salt Marsh Moth,109,14855
+7,Fascista cercerisella,Redbud Leaffolder Moth,97,14855
+7,Dolba hyloeus,Pawpaw Sphinx,96,14855
+7,Anacampsis fullonella,,95,14855
+7,Pyrausta inornatalis,Inornate Pyrausta Moth,91,14855
+7,Petrophila bifascialis,Two-banded Petrophila,90,14855
+7,Ogdoconta cinereola,Common Pinkband,89,14855
+7,Lobocleta ossularia,Drab Brown Wave,88,14855
+7,Palpita quadristigmalis,Four-spotted Palpita Moth,87,14855
+7,Idia americalis,American Idia Moth,85,14855
+7,Petrophila jaliscalis,Jalisco Petrophila,85,14855
+7,Lesmone detrahens,Detracted Owlet,83,14855
+7,Lineodes interrupta,Interrupted Lineodes Moth,83,14855
+7,Stegasta bosqueella,Red-necked Peanutworm Moth,83,14855
+7,Hyles lineata,White-lined Sphinx,79,14855
+7,Blepharomastix ranalis,Hollow-spotted Blepharomastix Moth,77,14855
+7,Feltia subterranea,Subterranean Dart,73,14855
+7,Sericoplaga externalis,Falcate Sericoplaga,73,14855
+7,Glaphyria sesquistrialis,White-roped Glaphyria Moth,73,14855
+7,Eumarozia malachitana,Sculptured Moth,72,14855
+7,Spoladea recurvalis,Hawaiian Beet Webworm Moth,71,14855
+7,Urola nivalis,Snowy Urola Moth,70,14855
+7,Elaphria chalcedonia,Chalcedony Midget,70,14855
+8,Achyra rantalis,Garden Webworm Moth,265,8031
+8,Catocala maestosa,Sad Underwing,246,8031
+8,Amorpha juglandis,Walnut Sphinx,188,8031
+8,Manduca sexta,Carolina Sphinx,168,8031
+8,Spodoptera frugiperda,Fall Armyworm Moth,160,8031
+8,Hypena scabra,Green Cloverworm Moth,134,8031
+8,Plusiodonta compressipalpis,Moonseed Moth,134,8031
+8,Spoladea recurvalis,Hawaiian Beet Webworm Moth,128,8031
+8,Hemaris diffinis,Snowberry Clearwing,127,8031
+8,Marimatha nigrofimbria,Black-bordered Lemon Moth,114,8031
+8,Atteva aurea,Ailanthus Webworm Moth,105,8031
+8,Hymenia perspectalis,Spotted Beet Webworm Moth,105,8031
+8,Anicla infecta,Green Cutworm Moth,104,8031
+8,Pyrausta laticlavia,Southern Purple Mint Moth,101,8031
+8,Cydia latiferreana,Filbertworm Moth,95,8031
+8,Elophila obliteralis,Waterlily Leafcutter Moth,94,8031
+8,Helicoverpa zea,Corn Earworm Moth,92,8031
+8,Apoda y-inversa,Yellow-collared Slug Moth,88,8031
+8,Galgula partita,Wedgling Moth,87,8031
+8,Parapediasia teterrellus,Bluegrass Webworm Moth,85,8031
+8,Synchlora frondaria,Southern Emerald,83,8031
+8,Acrolophus popeanella,Clemens' Grass Tubeworm Moth,80,8031
+8,Antheraea polyphemus,Polyphemus Moth,78,8031
+8,Lineodes integra,Eggplant Leafroller Moth,77,8031
+8,Pyrausta inornatalis,Inornate Pyrausta Moth,73,8031
+8,Spodoptera ornithogalli,Yellow-striped Armyworm Moth,71,8031
+8,Euchromius ocellea,Belted Grass-veneer,71,8031
+8,Amyna stricta,Eight-spot Moth,70,8031
+8,Dolba hyloeus,Pawpaw Sphinx,68,8031
+8,Melipotis indomita,Indomitable Graphic Moth,67,8031
+8,Palpita freemanalis,Freeman's Palpita Moth,67,8031
+8,Lobocleta ossularia,Drab Brown Wave,65,8031
+8,Hileithia magualis,Magician Moth,61,8031
+8,Manduca rustica,Rustic Sphinx,59,8031
+8,Thyridopteryx ephemeraeformis,Evergreen Bagworm Moth,57,8031
+8,Darapsa myron,Virginia Creeper Sphinx,56,8031
+8,Automeris io,Io Moth,54,8031
+8,Tripudia quadrifera,Harp-winged Tripudia Moth,53,8031
+8,Acrolophus piger,Piger Grass Tubeworm Moth,53,8031
+8,Clepsis peritana,Garden Tortrix,51,8031
+8,Stegasta bosqueella,Red-necked Peanutworm Moth,51,8031
+8,Lamprosema victoriae,Victorian Lamplighter Moth,50,8031
+8,Leptostales pannaria,Pannaria Wave,50,8031
+8,Polyhymno luteostrigella,Polyhymno Moth,49,8031
+8,Hyphantria cunea,Fall Webworm Moth,49,8031
+8,Caloptilia triadicae,Chinese Tallow Leaf Miner,49,8031
+8,Xylophanes tersa,Tersa Sphinx,46,8031
+8,Ceratomia undulosa,Waved Sphinx,46,8031
+8,Glaphyria sesquistrialis,White-roped Glaphyria Moth,44,8031
+8,Cisseps fulvicollis,Yellow-collared Scape Moth,43,8031
+8,Manduca quinquemaculatus,Five-spotted Hawk Moth,43,8031
+8,Petrophila bifascialis,Two-banded Petrophila,43,8031
+8,Anacampsis fullonella,,43,8031
+8,Microtheoris vibicalis,Whip-marked Snout Moth,41,8031
+8,Micrathetis triplex,Triplex Cutworm Moth,39,8031
+8,Diastictis fracturalis,Fractured Western Snout,38,8031
+8,Herpetogramma bipunctalis,Southern Beet Webworm Moth,38,8031
+8,Nomophila nearctica,Lucerne Moth,37,8031
+8,Lineodes interrupta,Interrupted Lineodes Moth,37,8031
+8,Inga cretacea,Chalky Inga Moth,36,8031
+9,Achyra rantalis,Garden Webworm Moth,369,12979
+9,Hypena scabra,Green Cloverworm Moth,319,12979
+9,Hymenia perspectalis,Spotted Beet Webworm Moth,267,12979
+9,Atteva aurea,Ailanthus Webworm Moth,266,12979
+9,Amorpha juglandis,Walnut Sphinx,241,12979
+9,Spoladea recurvalis,Hawaiian Beet Webworm Moth,232,12979
+9,Hemaris diffinis,Snowberry Clearwing,231,12979
+9,Helicoverpa zea,Corn Earworm Moth,223,12979
+9,Spodoptera frugiperda,Fall Armyworm Moth,209,12979
+9,Plusiodonta compressipalpis,Moonseed Moth,208,12979
+9,Estigmene acrea,Salt Marsh Moth,197,12979
+9,Marimatha nigrofimbria,Black-bordered Lemon Moth,196,12979
+9,Acrolophus popeanella,Clemens' Grass Tubeworm Moth,182,12979
+9,Catocala maestosa,Sad Underwing,167,12979
+9,Antheraea polyphemus,Polyphemus Moth,166,12979
+9,Udea rubigalis,Celery Leaftier Moth,161,12979
+9,Euchromius ocellea,Belted Grass-veneer,149,12979
+9,Cydia latiferreana,Filbertworm Moth,147,12979
+9,Nomophila nearctica,Lucerne Moth,146,12979
+9,Choristoneura houstonana,Juniper Budworm Moth,145,12979
+9,Schinia chrysellus,Chrysellus Flower Moth,140,12979
+9,Manduca sexta,Carolina Sphinx,138,12979
+9,Elophila obliteralis,Waterlily Leafcutter Moth,135,12979
+9,Plutella xylostella,Diamondback Moth,127,12979
+9,Herpetogramma bipunctalis,Southern Beet Webworm Moth,125,12979
+9,Xylophanes tersa,Tersa Sphinx,120,12979
+9,Galgula partita,Wedgling Moth,116,12979
+9,Thyridopteryx ephemeraeformis,Evergreen Bagworm Moth,107,12979
+9,Amyna stricta,Eight-spot Moth,107,12979
+9,Hyphantria cunea,Fall Webworm Moth,106,12979
+9,Lamprosema victoriae,Victorian Lamplighter Moth,102,12979
+9,Lineodes integra,Eggplant Leafroller Moth,97,12979
+9,Glaphyria sesquistrialis,White-roped Glaphyria Moth,97,12979
+9,Dolba hyloeus,Pawpaw Sphinx,93,12979
+9,Anacampsis fullonella,,90,12979
+9,Pyrausta inornatalis,Inornate Pyrausta Moth,85,12979
+9,Schinia rivulosa,Ragweed Flower Moth,84,12979
+9,Synchlora frondaria,Southern Emerald,84,12979
+9,Ceratomia undulosa,Waved Sphinx,83,12979
+9,Lobocleta ossularia,Drab Brown Wave,80,12979
+9,Micrathetis triplex,Triplex Cutworm Moth,80,12979
+9,Anicla infecta,Green Cutworm Moth,79,12979
+9,Ogdoconta cinereola,Common Pinkband,78,12979
+9,Clepsis peritana,Garden Tortrix,77,12979
+9,Parapediasia teterrellus,Bluegrass Webworm Moth,77,12979
+9,Diastictis fracturalis,Fractured Western Snout,74,12979
+9,Eumorpha vitis,Vine Sphinx,73,12979
+9,Isogona tenuis,Thin-lined Owlet,73,12979
+9,Palpita freemanalis,Freeman's Palpita Moth,72,12979
+9,Manduca rustica,Rustic Sphinx,71,12979
+9,Stegasta bosqueella,Red-necked Peanutworm Moth,71,12979
+9,Pleuroprucha insulsaria,Common Tan Wave,67,12979
+9,Petrophila jaliscalis,Jalisco Petrophila,67,12979
+9,Hyles lineata,White-lined Sphinx,66,12979
+9,Tripudia quadrifera,Harp-winged Tripudia Moth,66,12979
+9,Pilocrocis ramentalis,Scraped Pilocrocis Moth,65,12979
+9,Ommatospila narcaeusalis,Orange Silver-spot,65,12979
+9,Hypsopygia olinalis,Yellow-fringed Dolichomia Moth,65,12979
+9,Schinia gracilenta,Slender Flower Moth,63,12979
+9,Actias luna,North American Luna Moth,60,12979
+10,Hypena scabra,Green Cloverworm Moth,518,10762
+10,Agriphila vulgivagellus,Vagabond Sod Webworm Moth,491,10762
+10,Estigmene acrea,Salt Marsh Moth,460,10762
+10,Udea rubigalis,Celery Leaftier Moth,408,10762
+10,Cisseps fulvicollis,Yellow-collared Scape Moth,310,10762
+10,Spoladea recurvalis,Hawaiian Beet Webworm Moth,283,10762
+10,Hymenia perspectalis,Spotted Beet Webworm Moth,266,10762
+10,Atteva aurea,Ailanthus Webworm Moth,229,10762
+10,Hyphantria cunea,Fall Webworm Moth,201,10762
+10,Euchromius ocellea,Belted Grass-veneer,197,10762
+10,Helicoverpa zea,Corn Earworm Moth,191,10762
+10,Schinia arcigera,Arcigera Flower Moth,186,10762
+10,Spodoptera frugiperda,Fall Armyworm Moth,181,10762
+10,Cydia latiferreana,Filbertworm Moth,177,10762
+10,Megalopyge opercularis,Southern Flannel Moth,153,10762
+10,Achyra rantalis,Garden Webworm Moth,131,10762
+10,Pleuroprucha insulsaria,Common Tan Wave,109,10762
+10,Galgula partita,Wedgling Moth,109,10762
+10,Elophila obliteralis,Waterlily Leafcutter Moth,106,10762
+10,Lineodes integra,Eggplant Leafroller Moth,103,10762
+10,Herpetogramma bipunctalis,Southern Beet Webworm Moth,98,10762
+10,Samea castellalis,Stained-glass Moth,95,10762
+10,Plutella xylostella,Diamondback Moth,94,10762
+10,Pseudaletia unipuncta,Armyworm Moth,93,10762
+10,Antheraea polyphemus,Polyphemus Moth,92,10762
+10,Pyrausta inornatalis,Inornate Pyrausta Moth,88,10762
+10,Eupithecia miserulata,Common Eupithecia Moth,86,10762
+10,Nomophila nearctica,Lucerne Moth,83,10762
+10,Pilocrocis ramentalis,Scraped Pilocrocis Moth,83,10762
+10,Hyles lineata,White-lined Sphinx,81,10762
+10,Spilosoma virginica,Virginian Tiger Moth,81,10762
+10,Amorpha juglandis,Walnut Sphinx,80,10762
+10,Elaphria chalcedonia,Chalcedony Midget,78,10762
+10,Catocala maestosa,Sad Underwing,76,10762
+10,Leptostales pannaria,Pannaria Wave,75,10762
+10,Petrophila jaliscalis,Jalisco Petrophila,75,10762
+10,Xylophanes tersa,Tersa Sphinx,74,10762
+10,Euclea incisa,Green Oak-Slug Moth,73,10762
+10,Manduca sexta,Carolina Sphinx,70,10762
+10,Plusiodonta compressipalpis,Moonseed Moth,70,10762
+10,Lamprosema victoriae,Victorian Lamplighter Moth,70,10762
+10,Zale lunata,Lunate Zale Moth,66,10762
+10,Micrathetis triplex,Triplex Cutworm Moth,66,10762
+10,Caenurgina erechtea,Forage Looper Moth,65,10762
+10,Scythris trivinctella,Banded Scythris Moth,65,10762
+10,Amyna stricta,Eight-spot Moth,65,10762
+10,Anicla infecta,Green Cutworm Moth,58,10762
+10,Hemaris diffinis,Snowberry Clearwing,58,10762
+10,Anacampsis fullonella,,56,10762
+10,Eublemma minima,Everlasting Bud Moth,54,10762
+10,Herpetogramma phaeopteralis,Dusky Herpetogramma Moth,54,10762
+10,Clepsis peritana,Garden Tortrix,52,10762
+10,Thyridopteryx ephemeraeformis,Evergreen Bagworm Moth,51,10762
+10,Ceratomia undulosa,Waved Sphinx,50,10762
+10,Acronicta americana,American Dagger,50,10762
+10,Automeris io,Io Moth,48,10762
+10,Lobocleta ossularia,Drab Brown Wave,48,10762
+10,Anticarsia gemmatalis,Velvetbean Caterpillar Moth,47,10762
+10,Chlorochlamys chloroleucaria,Blackberry Looper Moth,44,10762
+10,Lacinipolia laudabilis,Laudable Arches,44,10762
+11,Estigmene acrea,Salt Marsh Moth,561,3631
+11,Hypena scabra,Green Cloverworm Moth,339,3631
+11,Choephora fungorum,Bent-lined Dart,122,3631
+11,Antheraea polyphemus,Polyphemus Moth,109,3631
+11,Hyphantria cunea,Fall Webworm Moth,99,3631
+11,Agnorisma badinodis,Pale-banded Dart,83,3631
+11,Udea rubigalis,Celery Leaftier Moth,80,3631
+11,Cisseps fulvicollis,Yellow-collared Scape Moth,79,3631
+11,Plutella xylostella,Diamondback Moth,71,3631
+11,Megalopyge opercularis,Southern Flannel Moth,61,3631
+11,Spoladea recurvalis,Hawaiian Beet Webworm Moth,60,3631
+11,Euchromius ocellea,Belted Grass-veneer,58,3631
+11,Atteva aurea,Ailanthus Webworm Moth,54,3631
+11,Pseudaletia unipuncta,Armyworm Moth,50,3631
+11,Petrophila jaliscalis,Jalisco Petrophila,49,3631
+11,Rachiplusia ou,Gray Looper Moth,46,3631
+11,Clepsis peritana,Garden Tortrix,43,3631
+11,Galgula partita,Wedgling Moth,42,3631
+11,Acronicta americana,American Dagger,36,3631
+11,Parectopa bumeliella,,36,3631
+11,Zale lunata,Lunate Zale Moth,34,3631
+11,Micrathetis triplex,Triplex Cutworm Moth,34,3631
+11,Thyridopteryx ephemeraeformis,Evergreen Bagworm Moth,33,3631
+11,Horama panthalon,Texas Wasp Moth,33,3631
+11,Leptostales pannaria,Pannaria Wave,32,3631
+11,Lineodes integra,Eggplant Leafroller Moth,30,3631
+11,Sunira bicolorago,Bicolored Sallow,30,3631
+11,Nomophila nearctica,Lucerne Moth,29,3631
+11,Euclea incisa,Green Oak-Slug Moth,29,3631
+11,Spilosoma virginica,Virginian Tiger Moth,28,3631
+11,Cydia latiferreana,Filbertworm Moth,25,3631
+11,Elophila obliteralis,Waterlily Leafcutter Moth,25,3631
+11,Amyna stricta,Eight-spot Moth,23,3631
+11,Spodoptera frugiperda,Fall Armyworm Moth,22,3631
+11,Amorpha juglandis,Walnut Sphinx,21,3631
+11,Caenurgina erechtea,Forage Looper Moth,20,3631
+11,Agrotis venerabilis,Venerable Dart,20,3631
+11,Lobocleta ossularia,Drab Brown Wave,20,3631
+11,Agrius cingulata,Pink-spotted Hawkmoth,19,3631
+11,Anicla infecta,Green Cutworm Moth,19,3631
+11,Anticarsia gemmatalis,Velvetbean Caterpillar Moth,19,3631
+11,Herpetogramma phaeopteralis,Dusky Herpetogramma Moth,19,3631
+11,Manduca rustica,Rustic Sphinx,18,3631
+11,Anacampsis fullonella,,18,3631
+11,Iridopsis defectaria,Brown-shaded Gray,17,3631
+11,Hyles lineata,White-lined Sphinx,16,3631
+11,Melanchroia chephise,White-tipped Black,16,3631
+11,Automeris io,Io Moth,15,3631
+11,Megalographa biloba,Bilobed Looper Moth,15,3631
+11,Hymenia perspectalis,Spotted Beet Webworm Moth,15,3631
+11,Achyra rantalis,Garden Webworm Moth,15,3631
+11,Hypocala andremona,Hypocala Moth,14,3631
+11,Hemileuca peigleri,Texas Buck Moth,14,3631
+11,Ascalapha odorata,Black Witch,13,3631
+11,Agrotis ipsilon,Ipsilon Dart Moth,13,3631
+11,Emmelina monodactyla,Morning-glory Plume Moth,13,3631
+11,Pleuroprucha insulsaria,Common Tan Wave,13,3631
+11,Chrysodeixis includens,Soybean Looper Moth,13,3631
+11,Feltia subterranea,Subterranean Dart,13,3631
+11,Acronicta impleta,Powdered Dagger,13,3631
+12,Hypena scabra,Green Cloverworm Moth,237,1152
+12,Estigmene acrea,Salt Marsh Moth,107,1152
+12,Plutella xylostella,Diamondback Moth,63,1152
+12,Udea rubigalis,Celery Leaftier Moth,46,1152
+12,Parectopa bumeliella,,39,1152
+12,Antheraea polyphemus,Polyphemus Moth,35,1152
+12,Galgula partita,Wedgling Moth,34,1152
+12,Leptostales pannaria,Pannaria Wave,33,1152
+12,Clepsis peritana,Garden Tortrix,27,1152
+12,Thyridopteryx ephemeraeformis,Evergreen Bagworm Moth,24,1152
+12,Iridopsis defectaria,Brown-shaded Gray,22,1152
+12,Emmelina monodactyla,Morning-glory Plume Moth,18,1152
+12,Megalographa biloba,Bilobed Looper Moth,18,1152
+12,Idia aemula,Common Idia Moth,17,1152
+12,Costaconvexa centrostrigaria,Bent-lined Carpet,14,1152
+12,Nomophila nearctica,Lucerne Moth,12,1152
+12,Megalopyge opercularis,Southern Flannel Moth,12,1152
+12,Sunira bicolorago,Bicolored Sallow,12,1152
+12,Euchromius ocellea,Belted Grass-veneer,12,1152
+12,Pseudaletia unipuncta,Armyworm Moth,12,1152
+12,Cyclophora nanaria,Dwarf Tawny Wave,11,1152
+12,Plodia interpunctella,Indian-Meal Moth,10,1152
+12,Cisseps fulvicollis,Yellow-collared Scape Moth,9,1152
+12,Lineodes integra,Eggplant Leafroller Moth,9,1152
+12,Erannis tiliaria,Linden Looper Moth,9,1152
+12,Hyphantria cunea,Fall Webworm Moth,8,1152
+12,Orthonama obstipata,Gem Moth,8,1152
+12,Rachiplusia ou,Gray Looper Moth,8,1152
+12,Hyles lineata,White-lined Sphinx,7,1152
+12,Pleuroprucha insulsaria,Common Tan Wave,7,1152
+12,Agnorisma badinodis,Pale-banded Dart,7,1152
+12,Anicla infecta,Green Cutworm Moth,7,1152
+12,Disclisioprocta stellata,Somber Carpet Moth,7,1152
+12,Marmara smilacisella,,7,1152
+12,Zale lunata,Lunate Zale Moth,6,1152
+12,Dolba hyloeus,Pawpaw Sphinx,6,1152
+12,Melipotis indomita,Indomitable Graphic Moth,6,1152
+12,Scythris trivinctella,Banded Scythris Moth,6,1152
+12,Manduca rustica,Rustic Sphinx,5,1152
+12,Caenurgina erechtea,Forage Looper Moth,5,1152
+12,Choephora fungorum,Bent-lined Dart,5,1152
+12,Dichomeris ligulella,Palmerworm Moth,5,1152
+12,Bactra verutana,Javelin Moth,5,1152
+12,Tinea apicimaculella,Dark-collared Tinea Moth,5,1152
+12,Eublemma recta,Straight-lined Seed Moth,4,1152
+12,Micrathetis triplex,Triplex Cutworm Moth,4,1152
+12,Petrophila jaliscalis,Jalisco Petrophila,4,1152
+12,Amyna stricta,Eight-spot Moth,4,1152
+12,Ascalapha odorata,Black Witch,3,1152
+12,Hypercompe scribonia,Giant Leopard Moth,3,1152
+12,Amorpha juglandis,Walnut Sphinx,3,1152
+12,Atteva aurea,Ailanthus Webworm Moth,3,1152
+12,Spodoptera ornithogalli,Yellow-striped Armyworm Moth,3,1152
+12,Acronicta americana,American Dagger,3,1152
+12,Chrysodeixis includens,Soybean Looper Moth,3,1152
+12,Feltia subterranea,Subterranean Dart,3,1152
+12,Lineodes interrupta,Interrupted Lineodes Moth,3,1152
+12,Diacme adipaloides,Darker Diacme Moth,3,1152
+12,Synchlora frondaria,Southern Emerald,3,1152
+12,Lobocleta ossularia,Drab Brown Wave,3,1152

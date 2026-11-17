@@ -1,5 +1,6 @@
 from pathlib import Path
 
+import altair as alt
 import numpy as np
 import pandas as pd
 import statsmodels.formula.api as smf
@@ -13,6 +14,7 @@ MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
           "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 COOL = [10, 11, 12, 1, 2, 3, 4]
 SHIFT_PER_C = 0.15  # assumption: months of seasonal shift per degree C, cool months only
+MAX_LIGHTS = 56
 
 
 @st.cache_resource
@@ -95,6 +97,44 @@ def likely_out(piv, meta, month, shift, n=8):
     return [(nm, sci, fam, s / top, tag) for nm, sci, fam, s, tag in out]
 
 
+def lights_html(change, moon):
+    """Drifting lights: more and brighter on good nights, fewer and dimmer on bad ones."""
+    n = int(np.clip(round(16 + 28 * change), 4, MAX_LIGHTS))
+    brightness = float(np.clip(0.55 + change, 0.35, 1.0))
+    rng = np.random.default_rng(7)  # fixed seed so positions stay stable as n changes
+    parts = []
+    for i in range(MAX_LIGHTS):
+        x, y = rng.uniform(2, 98), rng.uniform(5, 95)
+        size = rng.uniform(3, 7)
+        dur, pulse = rng.uniform(9, 18), rng.uniform(3, 6)
+        delay = -rng.uniform(0, dur)
+        dx, dy = rng.uniform(-70, 70), rng.uniform(-70, 70)
+        if i < n:
+            parts.append(
+                f'<div class="firefly" style="left:{x:.1f}vw;top:{y:.1f}vh;'
+                f'width:{size:.1f}px;height:{size:.1f}px;'
+                f'animation-duration:{dur:.1f}s,{pulse:.1f}s;'
+                f'animation-delay:{delay:.1f}s,{delay:.1f}s;'
+                f'--dx:{dx:.0f}px;--dy:{dy:.0f}px"></div>')
+    halo = f'<div class="moon-halo" style="opacity:{0.05 + 0.35 * moon:.2f}"></div>'
+    return f'{halo}<div style="opacity:{brightness:.2f}">{"".join(parts)}</div>'
+
+
+def card_html(nm, sci, fam, frac, tag, row, month):
+    mx = row.max() or 1
+    bars = "".join(
+        f'<div class="bar{" now" if m == month else ""}" '
+        f'style="height:{3 + 22 * row[m] / mx:.0f}px"></div>'
+        for m in range(1, 13))
+    ini = "".join(f"<span>{c}</span>" for c in "JFMAMJJASOND")
+    return (
+        f'<div class="moth-card"><div class="moth-name">{nm}</div>'
+        f'<div class="moth-sci">{sci} · {fam}</div>'
+        f'<div class="moth-bar"><div class="moth-fill" style="width:{frac * 100:.0f}%"></div></div>'
+        f'<div class="moth-tag">{tag}</div>'
+        f'<div class="strip">{bars}</div><div class="ini">{ini}</div></div>')
+
+
 st.set_page_config(page_title="Moth Night Forecast", page_icon="✦")
 
 st.markdown("""
@@ -124,8 +164,10 @@ h1 {text-align: center; font-size: 3rem !important;}
 .result-number {font-family: 'Cormorant Garamond', Georgia, serif;
                 font-size: 4.2rem; font-weight: 600; line-height: 1.1;}
 .result-label {font-size: 1rem; opacity: 0.85; margin-top: 0.4rem; letter-spacing: 1px;}
+
+/* species cards */
 .moth-card {
-    border-radius: 16px; padding: 1rem 0.9rem; margin-bottom: 0.8rem; min-height: 8.5rem;
+    border-radius: 16px; padding: 1rem 0.9rem; margin-bottom: 0.8rem; min-height: 11rem;
     background: radial-gradient(circle at 50% 0%, #1d2658 0%, #141c3d 80%);
     border: 1px solid rgba(216,201,163,0.14);
 }
@@ -138,6 +180,27 @@ h1 {text-align: center; font-size: 3rem !important;}
             background: linear-gradient(90deg, #8f93f2, #e2cda0);}
 .moth-tag {font-size: 0.72rem; letter-spacing: 1px; text-transform: uppercase;
            color: #d8c9a3; opacity: 0.9;}
+.strip {display: flex; align-items: flex-end; gap: 2px; height: 26px; margin-top: 0.7rem;}
+.bar {flex: 1; background: rgba(143,147,242,0.45); border-radius: 1px;}
+.bar.now {background: #e2cda0;}
+.ini {display: flex; gap: 2px; font-size: 0.55rem; opacity: 0.5; margin-top: 2px;}
+.ini span {flex: 1; text-align: center;}
+
+/* drifting lights and moon halo */
+.firefly {
+    position: fixed; border-radius: 50%; background: #f3e7b8; pointer-events: none;
+    z-index: 0; opacity: 0;
+    box-shadow: 0 0 10px 3px rgba(243,231,184,0.55), 0 0 24px 8px rgba(226,205,160,0.25);
+    animation-name: drift, blink; animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite; animation-direction: alternate, alternate;
+}
+@keyframes drift {from {transform: translate(0, 0);} to {transform: translate(var(--dx), var(--dy));}}
+@keyframes blink {0% {opacity: 0.1;} 50% {opacity: 0.9;} 100% {opacity: 0.15;}}
+.moon-halo {
+    position: fixed; top: -90px; right: -90px; width: 340px; height: 340px;
+    border-radius: 50%; pointer-events: none; z-index: 0;
+    background: radial-gradient(circle, rgba(239,230,207,0.9) 0%, rgba(239,230,207,0) 68%);
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -174,6 +237,8 @@ base = predict(model, month, 0.0, False, 0.0, 0.5)
 pred = predict(model, month, temp_anom_c, rainy, cloud_anom, moon)
 change = np.exp(pred - base) - 1
 
+st.markdown(lights_html(change, moon), unsafe_allow_html=True)
+
 if change >= 0.25:
     bg = "radial-gradient(circle at 50% 40%, #3b4a82 0%, #141c3d 75%)"
     glow = "0 0 60px rgba(226,205,160,0.35)"
@@ -201,29 +266,59 @@ if change >= 0.25:
 # Likely out tonight
 shift = float(np.clip(SHIFT_PER_C * temp_anom_c, -1, 1)) if month in COOL else 0.0
 st.subheader("Likely out tonight")
-st.caption("Most often photographed in this month, 2020-2025. "
-           "Not a count of how many moths there are.")
+st.caption("Most often photographed in this month, 2020-2025. The small bars show each "
+           "moth's year: the bright one is the current month. Not a count of how many moths there are.")
 cards = likely_out(piv, meta, month, shift)
 for start in (0, 4):
     cols = st.columns(4)
     for col, (nm, sci, fam, frac, tag) in zip(cols, cards[start:start + 4]):
         with col:
-            st.markdown(
-                f'<div class="moth-card"><div class="moth-name">{nm}</div>'
-                f'<div class="moth-sci">{sci} · {fam}</div>'
-                f'<div class="moth-bar"><div class="moth-fill" style="width:{frac*100:.0f}%"></div></div>'
-                f'<div class="moth-tag">{tag}</div></div>',
-                unsafe_allow_html=True)
+            st.markdown(card_html(nm, sci, fam, frac, tag, piv.loc[sci], month),
+                        unsafe_allow_html=True)
 
 st.subheader(f"How temperature changes things in {month_name}")
-lo = max(-5, int(round(normal_f)) - 25)
-hi = min(112, int(round(normal_f)) + 25)
+lo = max(-5, min(int(round(normal_f)) - 25, int(temp_f) - 5))
+hi = min(112, max(int(round(normal_f)) + 25, int(temp_f) + 5))
 xs = np.arange(lo, hi + 1)
-ys = [(np.exp(predict(model, month, (x - normal_f) / 1.8, rainy, cloud_anom, moon) - base) - 1) * 100
+ys = [np.exp(predict(model, month, (x - normal_f) / 1.8, rainy, cloud_anom, moon) - base) - 1
       for x in xs]
-chart = pd.DataFrame({"Average daily temperature (°F)": xs,
-                      "Change vs. typical day (%)": ys}).set_index("Average daily temperature (°F)")
-st.line_chart(chart)
+curve = pd.DataFrame({"temp": xs, "change": ys, "zero": 0.0})
+here = pd.DataFrame({"temp": [temp_f], "change": [change], "label": [f"{change:+.0%}"]})
+
+IVORY, PERI, MUTED = "#e2cda0", "#8f93f2", "#8c9088"
+x_enc = alt.X("temp:Q", title="Average daily temperature (°F)",
+              scale=alt.Scale(domain=[lo, hi], nice=False))
+y_enc = alt.Y("change:Q", title="Moth activity vs. a typical day",
+              axis=alt.Axis(format="+.0%"))
+
+area = alt.Chart(curve).mark_area(color=PERI, opacity=0.18).encode(
+    x=x_enc, y=y_enc, y2="zero:Q")
+line = alt.Chart(curve).mark_line(color=IVORY, strokeWidth=2.5).encode(x=x_enc, y=y_enc)
+hover = alt.Chart(curve).mark_circle(opacity=0, size=90).encode(
+    x=x_enc, y=y_enc,
+    tooltip=[alt.Tooltip("temp:Q", title="Temp (°F)"),
+             alt.Tooltip("change:Q", title="vs. typical day", format="+.0%")])
+zero_rule = alt.Chart(pd.DataFrame({"y": [0]})).mark_rule(
+    strokeDash=[4, 4], color=MUTED, opacity=0.7).encode(y="y:Q")
+normal_rule = alt.Chart(pd.DataFrame({"x": [normal_f]})).mark_rule(
+    strokeDash=[2, 4], color=MUTED, opacity=0.5).encode(x="x:Q")
+halo = alt.Chart(here).mark_circle(color=IVORY, opacity=0.25, size=700).encode(
+    x="temp:Q", y="change:Q")
+dot = alt.Chart(here).mark_circle(color=IVORY, size=140).encode(x="temp:Q", y="change:Q")
+tag = alt.Chart(here).mark_text(
+    dy=-24, color=IVORY, fontSize=15, fontWeight="bold").encode(
+    x="temp:Q", y="change:Q", text="label:N")
+
+chart = (area + zero_rule + normal_rule + line + hover + halo + dot + tag).properties(
+    height=320, width="container"
+).configure(background="rgba(0,0,0,0)").configure_view(stroke=None).configure_axis(
+    labelColor="#d8c9a3", titleColor="#d8c9a3", titleFontWeight="normal",
+    gridColor="rgba(216,201,163,0.08)", domainColor="rgba(216,201,163,0.25)",
+    tickColor="rgba(216,201,163,0.25)")
+st.altair_chart(chart, theme=None)
+st.caption("The glowing dot is your current forecast. The dotted horizontal line is a "
+           "typical day, and the faint vertical line is this month's normal temperature. "
+           "Rain, cloud cover and moon are held at your settings.")
 
 if month in COOL:
     st.write("In the cool months, warm spells wake moths up: each 10°F above normal "
@@ -244,6 +339,8 @@ with st.expander("How does this work?"):
         "photographed in the chosen month. In the cool months, a warm spell shifts the "
         "ranking toward the following month's moths and a cold snap shifts it back. "
         "The size of that shift (about 4 to 5 days per °C) is an assumption, not a "
-        "fitted value. Sightings reflect observer behavior as well as moth activity, "
-        "so treat everything here as a statistical estimate, not a guarantee.")
+        "fitted value. The drifting lights and moon glow are decoration: more and "
+        "brighter lights mean a better forecast. Sightings reflect observer behavior "
+        "as well as moth activity, so treat everything here as a statistical "
+        "estimate, not a guarantee.")
     st.markdown("[View the code and write-up on GitHub](https://github.com/chloeroseelia/degree-days)")

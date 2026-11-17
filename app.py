@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 import altair as alt
@@ -5,6 +6,7 @@ import numpy as np
 import pandas as pd
 import statsmodels.formula.api as smf
 import streamlit as st
+import streamlit.components.v1 as components
 
 HERE = Path(__file__).parent
 DATA = HERE / "moths" / "moths_with_weather.csv"
@@ -14,7 +16,119 @@ MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
           "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 COOL = [10, 11, 12, 1, 2, 3, 4]
 SHIFT_PER_C = 0.15  # assumption: months of seasonal shift per degree C, cool months only
-MAX_LIGHTS = 56
+
+# The lights engine. Two canvases: one behind the panels and cards, one in front.
+FIREFLY_JS = r'''
+(function(){
+ if(window.__ff2Started) return; window.__ff2Started = true;
+ const D = document;
+ const old = D.getElementById('ff-canvas'); if(old) old.remove();
+ const app = D.querySelector('.stApp') || D.body;
+ function mk(id, z){
+  let c = D.getElementById(id);
+  if(!c){
+   c = D.createElement('canvas'); c.id = id;
+   c.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:' + z + ';';
+   app.appendChild(c);
+  }
+  return c;
+ }
+ const cvB = mk('ff-back', 0), cvF = mk('ff-front', 5);
+ const cB = cvB.getContext('2d'), cF = cvF.getContext('2d');
+ let W = 0, H = 0;
+ function resize(){
+  const d = window.devicePixelRatio || 1;
+  W = window.innerWidth; H = window.innerHeight;
+  [[cvB, cB], [cvF, cF]].forEach(function(p){
+   p[0].width = W*d; p[0].height = H*d; p[1].setTransform(d,0,0,d,0,0);
+  });
+ }
+ resize(); window.addEventListener('resize', resize);
+ function cfg(){ return window.__ffcfg || {n:20, b:0.8}; }
+ const PAL = [[255,246,214],[255,214,140],[255,184,102],[245,170,140],[255,230,170]];
+ const MAX = 100, parts = [];
+ for(let i=0;i<MAX;i++){
+  const front = Math.random() < 0.4;
+  parts.push({x:Math.random()*W, y:Math.random()*H, ang:Math.random()*6.283,
+   spd:6+Math.random()*9, front:front,
+   size: front ? 2.2+Math.random()*2.4 : 1.3+Math.random()*1.6,
+   dim: front ? 1 : 0.75,
+   col: PAL[Math.floor(Math.random()*PAL.length)],
+   pulse:0.35+Math.random()*0.6, phase:Math.random()*6.283,
+   vis:0, ovx:0, ovy:0, g:false, orb:0, boost:0});
+ }
+ const mouse = {x:-9999, y:-9999};
+ D.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+ D.documentElement.addEventListener('mouseleave', () => { mouse.x = -9999; mouse.y = -9999; });
+ let hov = null;
+ function release(){ parts.forEach(p => p.g = false); hov = null; }
+ function gather(el){
+  const r = el.getBoundingClientRect();
+  const cx = r.left + r.width/2, cy = r.top + r.height/2;
+  const n = Math.max(Math.round(cfg().n), 1);
+  parts.slice(0, n)
+   .map(p => ({p:p, d:(p.x-cx)*(p.x-cx)+(p.y-cy)*(p.y-cy)}))
+   .sort((a,b) => a.d - b.d).slice(0, 7)
+   .forEach((o,i) => { o.p.g = true; o.p.orb = i/7*6.283; });
+ }
+ D.addEventListener('mouseover', e => {
+  const c = e.target.closest ? e.target.closest('.moth-card') : null;
+  if(c !== hov){ release(); if(c){ hov = c; gather(c); } }
+ });
+ let last = performance.now();
+ function frame(now){
+  const dt = Math.min((now-last)/1000, 0.05); last = now;
+  const t = now/1000, c = cfg(), n = c.n;
+  if(hov && !hov.isConnected) release();
+  let cx = 0, cy = 0, rw = 0, rh = 0;
+  if(hov){
+   const r = hov.getBoundingClientRect();
+   cx = r.left + r.width/2; cy = r.top + r.height/2;
+   rw = r.width/2 + 16; rh = r.height/2 + 16;
+  }
+  cB.clearRect(0, 0, W, H); cF.clearRect(0, 0, W, H);
+  for(let i=0;i<MAX;i++){
+   const p = parts[i], want = i < n ? 1 : 0;
+   p.vis += (want - p.vis) * Math.min(dt*1.5, 1);
+   if(p.vis < 0.01 && !want) continue;
+   p.ang += (Math.random()-0.5) * 1.2 * dt;
+   p.x += Math.cos(p.ang)*p.spd*dt + p.ovx*dt;
+   p.y += Math.sin(p.ang)*p.spd*dt + p.ovy*dt;
+   if(p.g && hov){
+    const a = p.orb + t*0.5;
+    const tx = cx + Math.cos(a)*rw, ty = cy + Math.sin(a)*rh;
+    p.ovx += (tx-p.x)*3*dt; p.ovy += (ty-p.y)*3*dt;
+    p.boost += (1-p.boost)*dt*3;
+   } else {
+    p.boost += (0-p.boost)*dt*2;
+    const dx = p.x-mouse.x, dy = p.y-mouse.y, d = Math.hypot(dx, dy);
+    if(d < 150 && d > 0.1){
+     const f = (1-d/150)*320;
+     p.ovx += dx/d*f*dt; p.ovy += dy/d*f*dt;
+    }
+   }
+   const damp = Math.exp(-(p.g ? 3.5 : 1.6)*dt);
+   p.ovx *= damp; p.ovy *= damp;
+   if(p.x < -30) p.x = W+30; if(p.x > W+30) p.x = -30;
+   if(p.y < -30) p.y = H+30; if(p.y > H+30) p.y = -30;
+   const pulse = 0.5 + 0.5*Math.sin(t*p.pulse*2 + p.phase);
+   let a = c.b * p.vis * p.dim * (0.12 + 0.78*pulse);
+   a = Math.min(a * (1 + 0.7*p.boost), 1);
+   const r = p.size * (5 + 3*p.boost);
+   const col = p.col, rgb = col[0] + ',' + col[1] + ',' + col[2];
+   const ctx = (p.front || p.g) ? cF : cB;
+   const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
+   g.addColorStop(0, 'rgba(255,248,226,' + a + ')');
+   g.addColorStop(0.3, 'rgba(' + rgb + ',' + (a*0.5) + ')');
+   g.addColorStop(1, 'rgba(' + rgb + ',0)');
+   ctx.fillStyle = g;
+   ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 6.283); ctx.fill();
+  }
+  requestAnimationFrame(frame);
+ }
+ requestAnimationFrame(frame);
+})();
+'''
 
 
 @st.cache_resource
@@ -97,27 +211,26 @@ def likely_out(piv, meta, month, shift, n=8):
     return [(nm, sci, fam, s / top, tag) for nm, sci, fam, s, tag in out]
 
 
-def lights_html(change, moon):
-    """Drifting lights: more and brighter on good nights, fewer and dimmer on bad ones."""
-    n = int(np.clip(round(16 + 28 * change), 4, MAX_LIGHTS))
+def fireflies(change):
+    """More and brighter lights on good nights. Drawn by a script in the page."""
+    n = int(np.clip(round(16 + 36 * change), 4, 90))
     brightness = float(np.clip(0.55 + change, 0.35, 1.0))
-    rng = np.random.default_rng(7)  # fixed seed so positions stay stable as n changes
-    parts = []
-    for i in range(MAX_LIGHTS):
-        x, y = rng.uniform(2, 98), rng.uniform(5, 95)
-        size = rng.uniform(3, 7)
-        dur, pulse = rng.uniform(9, 18), rng.uniform(3, 6)
-        delay = -rng.uniform(0, dur)
-        dx, dy = rng.uniform(-70, 70), rng.uniform(-70, 70)
-        if i < n:
-            parts.append(
-                f'<div class="firefly" style="left:{x:.1f}vw;top:{y:.1f}vh;'
-                f'width:{size:.1f}px;height:{size:.1f}px;'
-                f'animation-duration:{dur:.1f}s,{pulse:.1f}s;'
-                f'animation-delay:{delay:.1f}s,{delay:.1f}s;'
-                f'--dx:{dx:.0f}px;--dy:{dy:.0f}px"></div>')
-    halo = f'<div class="moon-halo" style="opacity:{0.05 + 0.35 * moon:.2f}"></div>'
-    return f'{halo}<div style="opacity:{brightness:.2f}">{"".join(parts)}</div>'
+    html = (
+        "<script>"
+        "const P = window.parent;"
+        f"P.__ffcfg = {{n: {n}, b: {brightness:.2f}}};"
+        "if (!P.__ff2Started) {"
+        "  const s = P.document.createElement('script');"
+        f"  s.textContent = {json.dumps(FIREFLY_JS)};"
+        "  P.document.head.appendChild(s);"
+        "}"
+        "</script>"
+    )
+    components.html(html, height=0)
+
+
+def moon_html(moon):
+    return f'<div class="moon-halo" style="opacity:{0.05 + 0.35 * moon:.2f}"></div>'
 
 
 def card_html(nm, sci, fam, frac, tag, row, month):
@@ -128,7 +241,7 @@ def card_html(nm, sci, fam, frac, tag, row, month):
         for m in range(1, 13))
     ini = "".join(f"<span>{c}</span>" for c in "JFMAMJJASOND")
     return (
-        f'<div class="moth-card"><div class="moth-name">{nm}</div>'
+        f'<div class="moth-card t-{tag.replace(" ", "-")}"><div class="moth-name">{nm}</div>'
         f'<div class="moth-sci">{sci} · {fam}</div>'
         f'<div class="moth-bar"><div class="moth-fill" style="width:{frac * 100:.0f}%"></div></div>'
         f'<div class="moth-tag">{tag}</div>'
@@ -143,10 +256,13 @@ st.markdown("""
 
 .stApp {
     background:
-        radial-gradient(ellipse at 20% 0%, rgba(120,100,140,0.18), transparent 55%),
-        radial-gradient(ellipse at 90% 80%, rgba(180,140,100,0.08), transparent 50%),
+        radial-gradient(ellipse at 20% 0%, rgba(150,110,140,0.20), transparent 55%),
+        radial-gradient(ellipse at 90% 80%, rgba(200,140,90,0.14), transparent 50%),
         #0d1330;
 }
+/* let the page content sit above the back layer of fireflies */
+[data-testid="stAppViewContainer"] {background: transparent;}
+[data-testid="stMain"] {position: relative; z-index: 2; background: transparent;}
 /* paper grain, drawn in code so no image file is needed */
 .stApp::before {
     content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
@@ -159,47 +275,76 @@ h1 {text-align: center; font-size: 3rem !important;}
 .subtitle {text-align: center; opacity: 0.7; margin-bottom: 1.5rem; font-style: italic;}
 .result-card {
     border-radius: 22px; padding: 2rem 1rem; text-align: center;
-    margin: 1rem 0 0.5rem 0; border: 1px solid rgba(216,201,163,0.18);
+    margin: 1rem 0 0.5rem 0; border: 1px solid rgba(232,190,130,0.22);
 }
 .result-number {font-family: 'Cormorant Garamond', Georgia, serif;
                 font-size: 4.2rem; font-weight: 600; line-height: 1.1;}
 .result-label {font-size: 1rem; opacity: 0.85; margin-top: 0.4rem; letter-spacing: 1px;}
 
-/* species cards */
+/* species cards: muted and flat */
 .moth-card {
-    border-radius: 16px; padding: 1rem 0.9rem; margin-bottom: 0.8rem; min-height: 11rem;
-    background: radial-gradient(circle at 50% 0%, #1d2658 0%, #141c3d 80%);
-    border: 1px solid rgba(216,201,163,0.14);
+    position: relative;
+    border-radius: 16px; padding: 1rem 0.9rem; margin-bottom: 0.8rem; min-height: 11.5rem;
+    background: linear-gradient(180deg, rgba(24,31,72,0.78), rgba(18,24,58,0.78));
+    border: 1px solid rgba(216,201,163,0.10);
+    transition: border-color 0.4s, box-shadow 0.4s;
 }
+.moth-card::before {
+    content: ""; position: absolute; left: 14px; right: 14px; top: 0; height: 2px;
+    border-radius: 0 0 2px 2px; background: var(--accent, #e2cda0); opacity: 0.35;
+}
+.moth-card:hover {
+    border-color: rgba(232,190,130,0.34);
+    box-shadow: 0 0 22px rgba(232,170,110,0.14);
+}
+.t-peaking {--accent: #eab56e;}
+.t-building {--accent: #8f93f2;}
+.t-fading {--accent: #b0907f;}
+.t-in-flight {--accent: #7f9bb8;}
 .moth-name {font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.25rem;
-            font-weight: 600; line-height: 1.15; color: #efe6cf;}
-.moth-sci {font-size: 0.75rem; font-style: italic; opacity: 0.6; margin-top: 0.15rem;}
-.moth-bar {height: 6px; border-radius: 3px; background: rgba(255,255,255,0.08);
+            font-weight: 600; line-height: 1.15; color: #e8dec6;}
+.moth-sci {font-size: 0.75rem; font-style: italic; opacity: 0.55; margin-top: 0.15rem;}
+.moth-bar {height: 6px; border-radius: 3px; background: rgba(255,255,255,0.07);
            margin: 0.7rem 0 0.4rem 0; overflow: hidden;}
 .moth-fill {height: 100%; border-radius: 3px;
-            background: linear-gradient(90deg, #8f93f2, #e2cda0);}
+            background: linear-gradient(90deg, #6f74c4, #d4b080);}
 .moth-tag {font-size: 0.72rem; letter-spacing: 1px; text-transform: uppercase;
-           color: #d8c9a3; opacity: 0.9;}
+           color: #d2bf98; opacity: 0.8;}
 .strip {display: flex; align-items: flex-end; gap: 2px; height: 26px; margin-top: 0.7rem;}
-.bar {flex: 1; background: rgba(143,147,242,0.45); border-radius: 1px;}
-.bar.now {background: #e2cda0;}
-.ini {display: flex; gap: 2px; font-size: 0.55rem; opacity: 0.5; margin-top: 2px;}
+.bar {flex: 1; background: rgba(143,147,242,0.35); border-radius: 1px;}
+.bar.now {background: #e2c58f;}
+.ini {display: flex; gap: 2px; font-size: 0.55rem; opacity: 0.45; margin-top: 2px;}
 .ini span {flex: 1; text-align: center;}
 
-/* drifting lights and moon halo */
-.firefly {
-    position: fixed; border-radius: 50%; background: #f3e7b8; pointer-events: none;
-    z-index: 0; opacity: 0;
-    box-shadow: 0 0 10px 3px rgba(243,231,184,0.55), 0 0 24px 8px rgba(226,205,160,0.25);
-    animation-name: drift, blink; animation-timing-function: ease-in-out;
-    animation-iteration-count: infinite; animation-direction: alternate, alternate;
+/* the two big panels (inputs and graph): solid slabs, lighter than the page,
+   with a soft firefly-gold glow */
+[data-testid="stVerticalBlockBorderWrapper"],
+.st-key-inputs, .st-key-graph {
+    position: relative;
+    background: linear-gradient(180deg, #263855 0%, #1b2b42 100%) !important;
+    border: 1px solid rgba(255,214,140,0.38) !important;
+    border-radius: 20px;
+    padding: 0.7rem 0.9rem;
+    box-shadow:
+        0 0 0 5px rgba(255,214,140,0.05),
+        0 0 22px 2px rgba(255,214,140,0.10),
+        0 0 56px 12px rgba(255,196,110,0.05),
+        0 22px 40px rgba(3,6,20,0.70),
+        inset 0 1px 0 rgba(255,236,190,0.12),
+        inset 0 0 40px rgba(255,214,140,0.02);
 }
-@keyframes drift {from {transform: translate(0, 0);} to {transform: translate(var(--dx), var(--dy));}}
-@keyframes blink {0% {opacity: 0.1;} 50% {opacity: 0.9;} 100% {opacity: 0.15;}}
+[data-testid="stVerticalBlockBorderWrapper"]::before,
+.st-key-inputs::before, .st-key-graph::before {
+    content: ""; position: absolute; left: 22px; right: 22px; top: 0; height: 2px;
+    border-radius: 0 0 2px 2px;
+    background: linear-gradient(90deg, rgba(255,214,140,0), rgba(255,214,140,0.65), rgba(255,214,140,0));
+}
+
+/* moon halo */
 .moon-halo {
     position: fixed; top: -90px; right: -90px; width: 340px; height: 340px;
     border-radius: 50%; pointer-events: none; z-index: 0;
-    background: radial-gradient(circle, rgba(239,230,207,0.9) 0%, rgba(239,230,207,0) 68%);
+    background: radial-gradient(circle, rgba(244,232,206,0.9) 0%, rgba(244,232,206,0) 68%);
 }
 </style>
 """, unsafe_allow_html=True)
@@ -212,7 +357,7 @@ st.markdown('<div class="subtitle">How good will moth-watching be in Dallas-Fort
 model, normals = load_model()
 piv, meta = load_species()
 
-with st.container(border=True):
+with st.container(border=True, key="inputs"):
     col1, col2 = st.columns(2)
     with col1:
         month_name = st.selectbox("Month", MONTHS, index=pd.Timestamp.today().month - 1)
@@ -237,23 +382,24 @@ base = predict(model, month, 0.0, False, 0.0, 0.5)
 pred = predict(model, month, temp_anom_c, rainy, cloud_anom, moon)
 change = np.exp(pred - base) - 1
 
-st.markdown(lights_html(change, moon), unsafe_allow_html=True)
+st.markdown(moon_html(moon), unsafe_allow_html=True)
+fireflies(change)
 
 if change >= 0.25:
-    bg = "radial-gradient(circle at 50% 40%, #3b4a82 0%, #141c3d 75%)"
-    glow = "0 0 60px rgba(226,205,160,0.35)"
+    bg = "radial-gradient(circle at 50% 40%, #35496b 0%, #1b2b42 78%)"
+    glow = "0 0 44px rgba(255,214,140,0.20), 0 0 0 1px rgba(255,214,140,0.30)"
     emoji, verdict = "✦", "Better than a typical day this month"
 elif change >= -0.10:
-    bg = "radial-gradient(circle at 50% 40%, #2b3270 0%, #141c3d 75%)"
-    glow = "0 0 35px rgba(143,147,242,0.25)"
+    bg = "radial-gradient(circle at 50% 40%, #2d4060 0%, #1b2b42 78%)"
+    glow = "0 0 26px rgba(143,160,214,0.14), 0 0 0 1px rgba(255,214,140,0.16)"
     emoji, verdict = "✧", "About a typical day for this month"
 else:
-    bg = "radial-gradient(circle at 50% 40%, #232a3a 0%, #121828 75%)"
-    glow = "0 0 15px rgba(140,144,136,0.15)"
+    bg = "radial-gradient(circle at 50% 40%, #27364f 0%, #1a2a40 78%)"
+    glow = "0 0 12px rgba(140,150,170,0.10), 0 0 0 1px rgba(255,214,140,0.08)"
     emoji, verdict = "·", "Below a typical day this month"
 
 st.markdown(
-    f'<div class="result-card" style="background:{bg}; box-shadow:{glow}; color:#efe6cf;">'
+    f'<div class="result-card" style="background:{bg}; box-shadow:{glow}; color:#f2e8d0;">'
     f'<div class="result-number">{emoji} {change:+.0%}</div>'
     f'<div class="result-label">{verdict}</div></div>',
     unsafe_allow_html=True)
@@ -267,7 +413,8 @@ if change >= 0.25:
 shift = float(np.clip(SHIFT_PER_C * temp_anom_c, -1, 1)) if month in COOL else 0.0
 st.subheader("Likely out tonight")
 st.caption("Most often photographed in this month, 2020-2025. The small bars show each "
-           "moth's year: the bright one is the current month. Not a count of how many moths there are.")
+           "moth's year: the bright one is the current month. Hover a card and the lights "
+           "gather. Not a count of how many moths there are.")
 cards = likely_out(piv, meta, month, shift)
 for start in (0, 4):
     cols = st.columns(4)
@@ -276,7 +423,8 @@ for start in (0, 4):
             st.markdown(card_html(nm, sci, fam, frac, tag, piv.loc[sci], month),
                         unsafe_allow_html=True)
 
-st.subheader(f"How temperature changes things in {month_name}")
+chart_box = st.container(border=True, key="graph")
+chart_box.subheader(f"How temperature changes things in {month_name}")
 lo = max(-5, min(int(round(normal_f)) - 25, int(temp_f) - 5))
 hi = min(112, max(int(round(normal_f)) + 25, int(temp_f) + 5))
 xs = np.arange(lo, hi + 1)
@@ -285,7 +433,7 @@ ys = [np.exp(predict(model, month, (x - normal_f) / 1.8, rainy, cloud_anom, moon
 curve = pd.DataFrame({"temp": xs, "change": ys, "zero": 0.0})
 here = pd.DataFrame({"temp": [temp_f], "change": [change], "label": [f"{change:+.0%}"]})
 
-IVORY, PERI, MUTED = "#e2cda0", "#8f93f2", "#8c9088"
+IVORY, PERI, MUTED = "#ffd68c", "#8f93f2", "#9a9288"
 x_enc = alt.X("temp:Q", title="Average daily temperature (°F)",
               scale=alt.Scale(domain=[lo, hi], nice=False))
 y_enc = alt.Y("change:Q", title="Moth activity vs. a typical day",
@@ -312,20 +460,20 @@ tag = alt.Chart(here).mark_text(
 chart = (area + zero_rule + normal_rule + line + hover + halo + dot + tag).properties(
     height=320, width="container"
 ).configure(background="rgba(0,0,0,0)").configure_view(stroke=None).configure_axis(
-    labelColor="#d8c9a3", titleColor="#d8c9a3", titleFontWeight="normal",
-    gridColor="rgba(216,201,163,0.08)", domainColor="rgba(216,201,163,0.25)",
-    tickColor="rgba(216,201,163,0.25)")
-st.altair_chart(chart, theme=None)
-st.caption("The glowing dot is your current forecast. The dotted horizontal line is a "
-           "typical day, and the faint vertical line is this month's normal temperature. "
-           "Rain, cloud cover and moon are held at your settings.")
+    labelColor="#e6d3a8", titleColor="#e6d3a8", titleFontWeight="normal",
+    gridColor="rgba(255,214,140,0.10)", domainColor="rgba(255,214,140,0.30)",
+    tickColor="rgba(255,214,140,0.30)")
+chart_box.altair_chart(chart, theme=None)
+chart_box.caption("The glowing dot is your current forecast. The dotted horizontal line is a "
+                  "typical day, and the faint vertical line is this month's normal temperature. "
+                  "Rain, cloud cover and moon are held at your settings.")
 
 if month in COOL:
-    st.write("In the cool months, warm spells wake moths up: each 10°F above normal "
-             "is worth roughly +40%.")
+    chart_box.write("In the cool months, warm spells wake moths up: each 10°F above normal "
+                    "is worth roughly +40%.")
 else:
-    st.write("In the warm months, temperature barely matters. Rain and clouds are "
-             "the main weather factors.")
+    chart_box.write("In the warm months, temperature barely matters. Rain and clouds are "
+                    "the main weather factors.")
 
 with st.expander("How does this work?"):
     st.write(
@@ -340,7 +488,8 @@ with st.expander("How does this work?"):
         "ranking toward the following month's moths and a cold snap shifts it back. "
         "The size of that shift (about 4 to 5 days per °C) is an assumption, not a "
         "fitted value. The drifting lights and moon glow are decoration: more and "
-        "brighter lights mean a better forecast. Sightings reflect observer behavior "
-        "as well as moth activity, so treat everything here as a statistical "
-        "estimate, not a guarantee.")
+        "brighter lights mean a better forecast, some drift behind the panels and some "
+        "in front, they move away from your cursor, and a few gather around a card when "
+        "you hover it. Sightings reflect observer behavior as well as moth activity, so "
+        "treat everything here as a statistical estimate, not a guarantee.")
     st.markdown("[View the code and write-up on GitHub](https://github.com/chloeroseelia/degree-days)")

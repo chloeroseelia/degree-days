@@ -1,3 +1,6 @@
+import re
+from html import unescape
+
 import numpy as np
 import pandas as pd
 import requests
@@ -51,18 +54,25 @@ def likely_out(piv, meta, month, shift, names, n):
     return out
 
 
-@st.cache_data(ttl=86400, show_spinner=False)
-def species_photo(sci):
-    """An openly licensed photo from iNaturalist, or a record saying none was found."""
+def _taxon(sci):
+    """Look up a species on iNaturalist. Returns (match, full_record) or (None, None)."""
     r = requests.get(f"{INAT}/taxa", params={"q": sci, "rank": "species", "per_page": 5},
                      timeout=20)
     r.raise_for_status()
     match = next((t for t in r.json()["results"] if t["name"] == sci), None)
     if not match:
-        return None
+        return None, None
     r = requests.get(f"{INAT}/taxa/{match['id']}", timeout=20)
     r.raise_for_status()
-    taxon = r.json()["results"][0]
+    return match, r.json()["results"][0]
+
+
+@st.cache_data(ttl=86400, show_spinner=False)
+def species_photo(sci):
+    """An openly licensed photo from iNaturalist, or a record saying none was found."""
+    match, taxon = _taxon(sci)
+    if not match:
+        return None
     photos = []
     if taxon.get("default_photo"):
         photos.append(taxon["default_photo"])
@@ -73,3 +83,30 @@ def species_photo(sci):
             return {"url": p["medium_url"], "attribution": p.get("attribution", ""),
                     "license": code, "id": p.get("id"), "taxon_id": match["id"]}
     return {"url": None, "taxon_id": match["id"]}
+
+
+@st.cache_data(ttl=86400, show_spinner=False)
+def species_story(sci):
+    """One sentence from Wikipedia plus lookalikes suggested by iNaturalist."""
+    match, taxon = _taxon(sci)
+    if not match:
+        return None
+    text = unescape(re.sub(r"<[^>]+>", "", taxon.get("wikipedia_summary") or "")).strip()
+    first = ""
+    if text:
+        m = re.match(r"(.+?[.!?])(\s|$)", text)
+        first = (m.group(1) if m else text)[:300]
+    similar = []
+    try:
+        r = requests.get(f"{INAT}/identifications/similar_species",
+                         params={"taxon_id": match["id"]}, timeout=20)
+        if r.ok:
+            for x in r.json().get("results", []):
+                t = x.get("taxon") or {}
+                if t.get("name") and t["name"] != sci:
+                    similar.append({"name": t.get("preferred_common_name") or t["name"],
+                                    "sci": t["name"]})
+    except requests.RequestException:
+        pass
+    return {"summary": first, "wiki": taxon.get("wikipedia_url"),
+            "similar": similar[:3], "taxon_id": match["id"]}

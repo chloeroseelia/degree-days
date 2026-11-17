@@ -5,13 +5,15 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-from nightlib.config import ASSETS, COOL, EXPLAIN_CARDS, EXPLAIN_MODEL, MONTHS, SHIFT_PER_C
+from nightlib.config import (ASSETS, COOL, EXPLAIN_CARDS, EXPLAIN_MODEL, EXPLAIN_RANGE,
+                             MONTHS, SHIFT_PER_C)
 from nightlib.forecast import get_forecast
-from nightlib.model import load_model, night_stats, predict
+from nightlib.model import change_with_ci, load_model, night_stats, predict
 from nightlib.moon import moon_illum, moon_phase
 from nightlib.species import likely_out, load_species
-from nightlib.widgets import (card_html, date_card_html, inject_scripts, moon_html,
-                              nights_html, open_details, result_html, temperature_chart)
+from nightlib.widgets import (card_html, date_card_html, field_guide, inject_scripts,
+                              moon_html, moth_of_the_night, nights_html, open_details,
+                              result_html, temperature_chart)
 
 CHIPS = ["Tonight", "Tomorrow", "This weekend"]
 
@@ -180,16 +182,27 @@ base = predict(model, month, 0.0, False, 0.0, 0.5)
 pred = predict(model, month, temp_anom_c, rainy, cloud_anom, moon)
 change = np.exp(pred - base) - 1
 
+# The 95% range. If anything goes wrong here, the page still works without it.
+try:
+    _c, _lo, _hi = change_with_ci(model, month, temp_anom_c, rainy, cloud_anom, moon)
+    ci_lo, ci_hi = float(_lo[0]), float(_hi[0])
+except Exception:
+    ci_lo = ci_hi = None
+
+shift = float(np.clip(SHIFT_PER_C * temp_anom_c, -1, 1)) if month in COOL else 0.0
+
 card_slot.markdown(date_card_html(sel_date, change, TODAY, False), unsafe_allow_html=True)
 st.markdown(moon_html(moon), unsafe_allow_html=True)
 inject_scripts(change)
 
-tab_now, tab_moths, tab_why = st.tabs(["Forecast", "Moths", "Why"])
+tab_now, tab_moths, tab_learn, tab_why = st.tabs(["Forecast", "Moths", "Learn", "Why"])
 
 # ------------------------------------------------------------ forecast tab
 with tab_now:
-    st.markdown(result_html(change), unsafe_allow_html=True)
-    st.caption("Compared with a dry day in the same month with normal temperature and cloud cover.")
+    st.markdown(result_html(change, ci_lo, ci_hi), unsafe_allow_html=True)
+    st.caption("Compared with a dry day in the same month with normal temperature and cloud "
+               "cover. The range shows how sure the model is about these conditions. A single "
+               "night varies more.")
 
     if stats:
         st.subheader("The next seven nights")
@@ -222,7 +235,6 @@ with tab_moths:
     more = st.session_state.get("more", False)
     limit = 8 if (filtered or more) else 4
 
-    shift = float(np.clip(SHIFT_PER_C * temp_anom_c, -1, 1)) if month in COOL else 0.0
     cards = likely_out(piv, meta, month, shift, names, limit)
     if not cards:
         st.info("No moths match that search. Try a shorter name or another group.")
@@ -241,6 +253,12 @@ with tab_moths:
     st.caption("Most often photographed in this month, 2020-2025. This is not a count of "
                "how many moths there are.")
 
+# ------------------------------------------------------------ learn tab
+with tab_learn:
+    moth_of_the_night(likely_out(piv, meta, month, shift, list(meta.index), 8), sel_date)
+    st.divider()
+    field_guide(meta)
+
 # ------------------------------------------------------------ why tab
 with tab_why:
     chart_box = st.container(border=True, key="graph")
@@ -248,9 +266,9 @@ with tab_why:
     chart_box.altair_chart(
         temperature_chart(model, month, normal_f, temp_f, rainy, cloud_anom, moon, base, change),
         theme=None)
-    chart_box.caption("The glowing dot is your current forecast. Dotted lines mark a typical "
-                      "day and this month's normal temperature. Rain, cloud and moon are held "
-                      "at your settings.")
+    chart_box.caption("The glowing dot is your current forecast, and the soft band is its 95% "
+                      "range. Dotted lines mark a typical day and this month's normal "
+                      "temperature. Rain, cloud and moon are held at your settings.")
     if month in COOL:
         chart_box.write("In the cool months, warm spells wake moths up: each 10°F above normal "
                         "is worth roughly +40%.")
@@ -260,5 +278,6 @@ with tab_why:
 
     with st.expander("How does this work?"):
         st.write(EXPLAIN_MODEL)
+        st.write(EXPLAIN_RANGE)
         st.write(EXPLAIN_CARDS)
         st.markdown("[View the code and write-up on GitHub](https://github.com/chloeroseelia/degree-days)")

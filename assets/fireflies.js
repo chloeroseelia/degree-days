@@ -23,7 +23,8 @@
   });
  }
  resize(); window.addEventListener('resize', resize);
- function cfg(){ return window.__ffcfg || {n:20, b:0.8}; }
+ function cfg(){ return window.__ffcfg || {n:20, b:0.8, m:0}; }
+ const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  const PAL = [[255,246,214],[255,214,140],[255,184,102],[245,170,140],[255,230,170]];
  const MAX = 100, parts = [];
  for(let i=0;i<MAX;i++){
@@ -36,6 +37,45 @@
    pulse:0.35+Math.random()*0.6, phase:Math.random()*6.283,
    vis:0, ovx:0, ovy:0, g:false, orb:0, boost:0});
  }
+
+ // Painted moths: pale, ghostly silhouettes that flutter toward the lights
+ const MAXM = 8, moths = [];
+ for(let i=0;i<MAXM;i++){
+  moths.push({x:Math.random()*W, y:Math.random()*H, h:Math.random()*6.283,
+   spd:34+Math.random()*26, size:9+Math.random()*7, flap:Math.random()*6.283,
+   fr:16+Math.random()*8, phase:Math.random()*6.283, vis:0, ti:0, rt:0});
+ }
+ function drawMoth(ctx, m, a){
+  const s = m.size, f = 0.3 + 0.7*Math.abs(Math.sin(m.flap));
+  ctx.save();
+  ctx.translate(m.x, m.y); ctx.rotate(m.h + Math.PI/2);
+  ctx.fillStyle = 'rgba(208,203,236,' + (a*0.55) + ')';
+  ctx.strokeStyle = 'rgba(255,214,140,' + (a*0.45) + ')';
+  ctx.lineWidth = 0.8;
+  for(const side of [-1, 1]){
+   ctx.save(); ctx.scale(side*f, 1);
+   ctx.beginPath();
+   ctx.moveTo(0, -s*0.15);
+   ctx.bezierCurveTo(s*0.5, -s*0.95, s*1.35, -s*0.75, s*1.25, -s*0.1);
+   ctx.bezierCurveTo(s*1.1, s*0.25, s*0.4, s*0.15, 0, s*0.05);
+   ctx.fill(); ctx.stroke();
+   ctx.beginPath();
+   ctx.moveTo(0, s*0.05);
+   ctx.bezierCurveTo(s*0.6, s*0.05, s*1.0, s*0.4, s*0.8, s*0.85);
+   ctx.bezierCurveTo(s*0.5, s*0.95, s*0.15, s*0.6, 0, s*0.3);
+   ctx.fill(); ctx.stroke();
+   ctx.restore();
+  }
+  ctx.fillStyle = 'rgba(190,184,222,' + (a*0.9) + ')';
+  ctx.beginPath(); ctx.ellipse(0, 0, s*0.09, s*0.42, 0, 0, 6.283); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,214,140,' + (a*0.5) + ')';
+  ctx.beginPath();
+  ctx.moveTo(0, -s*0.4); ctx.lineTo(s*0.25, -s*0.78);
+  ctx.moveTo(0, -s*0.4); ctx.lineTo(-s*0.25, -s*0.78);
+  ctx.stroke();
+  ctx.restore();
+ }
+
  const mouse = {x:-9999, y:-9999};
  D.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
  D.documentElement.addEventListener('mouseleave', () => { mouse.x = -9999; mouse.y = -9999; });
@@ -102,6 +142,36 @@
    g.addColorStop(1, 'rgba(' + rgb + ',0)');
    ctx.fillStyle = g;
    ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 6.283); ctx.fill();
+  }
+
+  // The painted moths
+  const mc = calm ? 0 : (c.m || 0);
+  for(let i=0;i<MAXM;i++){
+   const m = moths[i], w = i < mc ? 1 : 0;
+   m.vis += (w - m.vis) * Math.min(dt*0.8, 1);
+   if(m.vis < 0.02 && !w) continue;
+   m.rt -= dt;
+   if(m.rt <= 0){
+    const pool = [];
+    for(let k=0;k<Math.min(n, MAX);k++) if(parts[k].vis > 0.3) pool.push(k);
+    m.ti = pool.length ? pool[Math.floor(Math.random()*pool.length)] : 0;
+    m.rt = 3 + Math.random()*5;
+   }
+   const p = parts[m.ti];
+   const dx = p.x - m.x, dy = p.y - m.y, d = Math.hypot(dx, dy) || 1;
+   const tgt = Math.atan2(dy, dx) + Math.sin(t*1.6 + m.phase)*(d < 90 ? 1.6 : 0.7);
+   let da = tgt - m.h; da = Math.atan2(Math.sin(da), Math.cos(da));
+   m.h += da * Math.min(dt*2.4, 1);
+   const sp = d < 70 ? m.spd*0.5 : m.spd;
+   m.x += Math.cos(m.h)*sp*dt; m.y += Math.sin(m.h)*sp*dt;
+   const mx = m.x - mouse.x, my = m.y - mouse.y, md = Math.hypot(mx, my);
+   if(md < 120 && md > 0.1){
+    m.x += mx/md*(1-md/120)*180*dt; m.y += my/md*(1-md/120)*180*dt;
+   }
+   m.flap += dt*m.fr*(d < 70 ? 0.8 : 1);
+   if(m.x < -40) m.x = W+40; if(m.x > W+40) m.x = -40;
+   if(m.y < -40) m.y = H+40; if(m.y > H+40) m.y = -40;
+   drawMoth(cF, m, 0.75*m.vis);
   }
   requestAnimationFrame(frame);
  }

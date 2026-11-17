@@ -2,6 +2,7 @@ import numpy as np
 import pandas as pd
 import statsmodels.formula.api as smf
 import streamlit as st
+from patsy import dmatrix
 
 from .config import COOL, DATA, SYNODIC
 from .moon import moon_illum, moon_phase
@@ -29,26 +30,44 @@ def load_model():
     df["log_share"] = np.log(df["moth_share"] + 0.01)
 
     clean = df[~df["event"]]
+    # The estimates are the same as before. The standard errors now allow for neighboring
+    # days being alike, which makes the ranges honest.
     model = smf.ols(
         "log_share ~ temperature_2m_mean_anom + temperature_2m_mean_anom:cool + rainy"
         " + cloud_cover_mean_anom + moon + weekend + C(year) + C(month)",
         data=clean,
-    ).fit()
+    ).fit(cov_type="HAC", cov_kwds={"maxlags": 7})
     return model, normals
 
 
-def predict(model, month, temp_anom_c, rainy, cloud_anom, moon):
-    row = pd.DataFrame([{
+def _rows(month, temp_anoms, rainy, cloud_anom, moon):
+    return pd.DataFrame({
         "month": month,
         "year": 2025,
         "weekend": 0,
         "cool": int(month in COOL),
-        "temperature_2m_mean_anom": temp_anom_c,
+        "temperature_2m_mean_anom": np.atleast_1d(np.asarray(temp_anoms, dtype=float)),
         "rainy": int(rainy),
         "cloud_cover_mean_anom": cloud_anom,
         "moon": moon,
-    }])
+    })
+
+
+def predict(model, month, temp_anom_c, rainy, cloud_anom, moon):
+    row = _rows(month, [temp_anom_c], rainy, cloud_anom, moon)
     return float(model.predict(row).iloc[0])
+
+
+def change_with_ci(model, month, temp_anoms, rainy, cloud_anom, moon, z=1.96):
+    """Change versus a typical day, with a 95% range, for one or many temperature values."""
+    info = model.model.data.design_info
+    x1 = np.asarray(dmatrix(info, _rows(month, temp_anoms, rainy, cloud_anom, moon)))
+    x0 = np.asarray(dmatrix(info, _rows(month, [0.0], False, 0.0, 0.5)))
+    d = x1 - x0
+    est = d @ np.asarray(model.params)
+    cov = np.asarray(model.cov_params())
+    se = np.sqrt(np.einsum("ij,jk,ik->i", d, cov, d))
+    return np.exp(est) - 1, np.exp(est - z * se) - 1, np.exp(est + z * se) - 1
 
 
 def night_stats(model, normals, fc):

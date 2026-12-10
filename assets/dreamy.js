@@ -1,1 +1,0 @@
-/* The Pick a date drawer is a normal expander now, so nothing needs to run here. */

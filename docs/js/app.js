@@ -264,16 +264,35 @@
     const t0 = pts[0][0], t1 = pts[pts.length - 1][0];
     let lo = Math.min(...pts.map(x => x[1])) - 3, hi = Math.max(...pts.map(x => x[1])) + 3;
     const X = t => L + (t - t0) / (t1 - t0) * (W - L - R), Y = v => T + (hi - v) / (hi - lo) * (H - T - B);
-    let g = '';
-    sky.dark.forEach(s => {
+    let g = '', defs = '';
+    const stop = (o, col, op) => '<stop offset="' + o + '" stop-color="' + col + '" stop-opacity="' + op + '"/>';
+    // moon-free dark: a deep indigo wash. An edge fades in over ~8% of the width only where the
+    // dark actually starts or ends inside the chart, so a window that runs off the chart stays solid there.
+    const INDIGO = '#12155a', DARK_OP = 0.6;
+    sky.dark.forEach((s, k) => {
       const a = Math.max(X(Math.max(s[0], t0)), L), b = Math.min(X(Math.min(s[1], t1)), W - R);
-      if (b > a) g += '<rect x="' + a + '" y="' + T + '" width="' + (b - a) + '" height="' + (H - T - B) + '" fill="#8f93f2" opacity="0.10"/>';
+      if (b <= a) return;
+      const fadeIn = s[0] > t0, fadeOut = s[1] < t1;
+      defs += '<linearGradient id="hc-dark' + k + '" x1="0" x2="1" y1="0" y2="0">' +
+        stop(0, INDIGO, fadeIn ? 0 : DARK_OP) + stop(0.08, INDIGO, DARK_OP) +
+        stop(0.92, INDIGO, DARK_OP) + stop(1, INDIGO, fadeOut ? 0 : DARK_OP) + '</linearGradient>';
+      g += '<rect x="' + a + '" y="' + T + '" width="' + (b - a) + '" height="' + (H - T - B) + '" fill="url(#hc-dark' + k + ')"/>';
     });
     const best = bestStretch(date, sky);
     if (best) {
-      const a = X(best.after[best.i][0]), b = X(best.after[best.i + 2][0]);
-      g += '<rect x="' + a + '" y="' + T + '" width="' + (b - a) + '" height="' + (H - T - B) + '" fill="#ffd68c" opacity="0.22"/>';
+      // the warmest stretch: a soft gold glow, strongest in the middle and near the line
+      const a = X(best.after[best.i][0]), b = X(best.after[best.i + 2][0]), pad = (b - a) * 0.35;
+      const ly = clamp((Y(best.mean) - T) / (H - T - B), 0.1, 0.9).toFixed(3);
+      defs += '<linearGradient id="hc-warm" x1="0" x2="1" y1="0" y2="0">' + stop(0, '#ffbf66', 0) +
+        stop(0.25, '#ffbf66', 0.3) + stop(0.5, '#ffc870', 0.55) + stop(0.75, '#ffbf66', 0.3) + stop(1, '#ffbf66', 0) +
+        '</linearGradient><linearGradient id="hc-warm-v" x1="0" x2="0" y1="0" y2="1">' + stop(0, '#fff', 0.2) +
+        stop(ly, '#fff', 1) + stop(1, '#fff', 0.2) + '</linearGradient>' +
+        '<mask id="hc-warm-m"><rect x="' + (a - pad) + '" y="' + T + '" width="' + (b - a + 2 * pad) + '" height="' + (H - T - B) +
+        '" fill="url(#hc-warm-v)"/></mask>';
+      g += '<rect x="' + (a - pad) + '" y="' + T + '" width="' + (b - a + 2 * pad) + '" height="' + (H - T - B) +
+        '" fill="url(#hc-warm)" mask="url(#hc-warm-m)" style="mix-blend-mode:screen"/>';
     }
+    g = '<defs>' + defs + '</defs>' + g;
     for (let k = 0; k <= 4; k++) {
       const v = lo + (hi - lo) * k / 4;
       g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="rgba(255,214,140,0.08)"/>' +
@@ -287,8 +306,11 @@
       if (i % lblStep === 0) g += '<text x="' + X(x[0]).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle">' + Sky.hourText(x[0]) + '</text>';
     });
     box.innerHTML = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Temperature through the night">' + g + '</svg>';
+    const hasDark = sky.dark.some(s => s[1] > t0 && s[0] < t1);
     note.textContent = best ? 'Warmest stretch after dark: ' + Sky.hourText(best.after[best.i][0]) + ' to ' +
-      Sky.hourText(best.after[best.i + 2][0] + 3600000) + ', around ' + Math.round(best.mean) + '°F. Warmer hours usually mean more moths on the wing. Shaded blue is the moon-free dark.' : '';
+      Sky.hourText(best.after[best.i + 2][0] + 3600000) + ', around ' + Math.round(best.mean) + '°F. Warmer hours usually mean more moths on the wing. ' +
+      (hasDark ? 'The deep indigo is the moon-free dark, and the gold glow is the warmest stretch.' : 'The gold glow is the warmest stretch. The moon is up all night, so there is no moon-free dark.')
+      : (hasDark ? 'The deep indigo is the moon-free dark.' : '');
   }
 
   function renderNights() {

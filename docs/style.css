@@ -61,10 +61,23 @@ a {color: var(--gold);}
 }
 
 /* the date card */
-.dcard {display: flex; gap: 1.2rem; align-items: center; padding: 0.3rem 0.2rem 0.7rem;}
+.dcard {display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; align-items: center; padding: 0.3rem 0.2rem 0.7rem;}
+.dc-head {display: flex; gap: 1.2rem; align-items: center; flex: 0 1 auto; min-width: 0;}
+.dc-moon {flex: 0 0 auto;}
+.dc-text {flex: 0 1 auto; min-width: 0;}
 .dc-date {font-family: var(--serif); font-size: 1.75rem; font-weight: 600; color: var(--gold); line-height: 1.1;}
 .dc-sub {font-size: 0.88rem; color: #cfcce0; margin-top: 0.2rem;}
 .dc-sub2 {font-size: 0.78rem; color: var(--muted); margin-top: 0.1rem;}
+/* the answer, at the right end of the header row; it wraps under the date when the row is tight */
+.dc-answer {flex: 0 0 auto; margin-left: auto; text-align: right;}
+.dc-verdict {font-family: var(--serif); font-size: 1.95rem; font-weight: 600; color: var(--gold); line-height: 1.1;
+  white-space: nowrap; text-shadow: 0 0 14px rgba(255,214,140,0.35);}
+.dc-pct {font-size: 1rem; color: var(--ivory); font-weight: 600; margin-top: 0.2rem; white-space: nowrap;}
+.dc-range {color: var(--muted); font-weight: 400; font-size: 0.85rem;}
+.dc-tip {font-family: var(--serif); font-size: 1.1rem; font-style: italic; color: var(--gold);
+  margin: -0.2rem 0.2rem 0.7rem;}
+#inputs {transition: border-color 1.5s ease;}
+#inputs.standout {border-color: rgba(255,214,140,0.70);}
 
 /* the night panel: hour dots and three tiles */
 .nt {margin: 0.1rem 0 0.9rem;}
@@ -131,7 +144,7 @@ button.small:hover {border-color: rgba(255,214,140,0.65); background: rgba(255,2
 
 /* the result card */
 .result-card {
-  position: relative; border-radius: 22px; padding: 2rem 1rem; text-align: center; margin: 1rem 0 0.4rem; color: #f2e8d0;
+  position: relative; border-radius: 20px; padding: 1.1rem 1rem 1rem; text-align: center; margin: 1rem 0 0.4rem; color: #f2e8d0;
   background: radial-gradient(circle at 50% 40%, #38476f 0%, #1b2347 78%);
   box-shadow: 0 0 26px rgba(56,71,111,0.35), 0 0 0 1px rgba(155,184,143,0.18);
 }
@@ -144,11 +157,12 @@ button.small:hover {border-color: rgba(255,214,140,0.65); background: rgba(255,2
     radial-gradient(circle 3px at 88% 64%, #e6f0a0 0%, transparent 100%),
     radial-gradient(circle 2px at 73% 85%, #e6f0a0 0%, transparent 100%);
 }
+.result-verdict {font-family: var(--serif); font-size: 1.5rem; font-weight: 600; color: var(--gold); line-height: 1.1;}
 .result-number {
-  font-family: var(--serif); font-size: 4.2rem; font-weight: 600; line-height: 1.1;
+  font-family: var(--serif); font-size: 2.6rem; font-weight: 600; line-height: 1.1;
   color: #ffe2a0; text-shadow: 0 0 12px rgba(255,226,160,0.65), 0 0 30px rgba(255,226,160,0.3);
 }
-.result-label {font-size: 1rem; color: #9bb88f; margin-top: 0.4rem; letter-spacing: 1px;}
+.result-label {font-size: 0.95rem; color: #9bb88f; margin-top: 0.2rem; letter-spacing: 1px;}
 .result-range {font-size: 0.9rem; opacity: 0.8; margin-top: 0.3rem;}
 .result-note {font-size: 0.85rem; opacity: 0.7; margin-top: 0.35rem; font-style: italic;}
 

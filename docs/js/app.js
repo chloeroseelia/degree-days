@@ -24,6 +24,16 @@
   const TODAY = iso(nowParts.y, nowParts.m, nowParts.d);
 
   const pct = v => (v >= 0 ? '+' : '−') + Math.abs(Math.round(v * 100)) + '%';
+  const num = v => (v >= 0 ? '+' : '−') + Math.abs(Math.round(v * 100));
+
+  // One set of verdict levels, used everywhere a night gets a label.
+  function verdict(c) {
+    if (c >= 0.25) return {key: 'standout', word: '✦ Standout', desc: 'Better than a typical day this month'};
+    if (c >= 0.10) return {key: 'good', word: '✧ Good', desc: 'A little better than a typical day this month'};
+    if (c >= -0.10) return {key: 'typical', word: 'Typical', desc: 'About a typical day for this month'};
+    return {key: 'quiet', word: 'Quiet', desc: 'Below a typical day this month'};
+  }
+  const STANDOUT_TIP = 'Worth setting up a light and a white sheet.';
   const toF = c => c * 9 / 5 + 32;
   const chartW = el => clamp(el.clientWidth || ($('#page').clientWidth - 44), 300, 640);
 
@@ -116,9 +126,15 @@
     let sub2;
     if (date === TODAY) sub2 = nDays === 0 ? 'Full moon tonight' : 'Full moon in ' + nDays + ' day' + (nDays !== 1 ? 's' : '');
     else sub2 = nDays ? 'Next full moon: ' + mdText(addDays(date, nDays)) : 'Full moon';
-    $('#card').innerHTML = '<div class="dcard"><div>' + Moon.svg(ph, glow, 72) + '</div><div>' +
+    const v = verdict(r.change), standout = v.key === 'standout';
+    const answer = '<div class="dc-answer" aria-live="polite"><div class="dc-verdict">' + v.word + '</div>' +
+      '<div class="dc-pct">' + pct(r.change) + ' <span class="dc-range" title="95% range">· ' + num(r.lo) + ' to ' + num(r.hi) +
+      '</span></div></div>';
+    $('#inputs').classList.toggle('standout', standout);
+    $('#card').innerHTML = '<div class="dcard"><div class="dc-head"><div class="dc-moon">' + Moon.svg(ph, glow, 72) + '</div><div class="dc-text">' +
       '<div class="dc-date">' + title + '</div><div class="dc-sub">' + sub + '</div>' +
-      '<div class="dc-sub2">' + sub2 + '</div></div></div>' + nightPanel(p, date);
+      '<div class="dc-sub2">' + sub2 + '</div></div></div>' + answer + '</div>' +
+      (standout ? '<div class="dc-tip">' + STANDOUT_TIP + '</div>' : '') + nightPanel(p, date);
   }
 
   const hourlyKeyAt = ms => Sky.hourKey(ms);
@@ -198,7 +214,7 @@
       h += '<button class="pill' + (S.mode === 'pick' && S.picked === key ? ' on' : '') + '" data-day="' + key + '">' + d + '</button>';
     }
     $('#days').innerHTML = h;
-    const good = (fcDays || []).map(nightStat).filter(x => x.chg >= 0.25);
+    const good = (fcDays || []).map(nightStat).filter(x => verdict(x.chg).key === 'standout');
     $('#standout').textContent = good.length ? 'Standout nights this week: ' + good.map(x => longText(x.date)).join(', ') + '.' : '';
   }
 
@@ -221,19 +237,12 @@
 
   // ---------------------------------------------------------------- forecast tab
   function renderResult() {
-    const c = cur.r.change;
-    let mark, verdict, note = '';
-    if (c >= 0.25) {
-      mark = '✦'; verdict = 'Better than a typical day this month'; note = 'Worth setting up a light and a white sheet.';
-    } else if (c >= -0.10) {
-      mark = '✧'; verdict = 'About a typical day for this month';
-    } else {
-      mark = '·'; verdict = 'Below a typical day this month';
-    }
+    const c = cur.r.change, v = verdict(c);
     $('#result').innerHTML = '<div class="result-card">' +
-      '<div class="result-number">' + mark + ' ' + pct(c) + '</div><div class="result-label">' + verdict + '</div>' +
+      '<div class="result-verdict">' + v.word + '</div><div class="result-number">' + pct(c) + '</div>' +
+      '<div class="result-label">' + v.desc + '</div>' +
       '<div class="result-range">95% range: ' + pct(cur.r.lo) + ' to ' + pct(cur.r.hi) + '</div>' +
-      (note ? '<div class="result-note">' + note + '</div>' : '') + '</div>';
+      (v.key === 'standout' ? '<div class="result-note">' + STANDOUT_TIP + '</div>' : '') + '</div>';
     $('#resultnote').textContent = 'Compared with a dry day in the same month with normal temperature and cloud cover. ' +
       'The range shows how sure the model is about these conditions. A single night varies more.';
   }
@@ -289,7 +298,7 @@
       const info = Math.round(toF(x.tempC)) + '\u00b0F' + (x.rainy ? ' \u00b7 rain' : '');
       return '<button class="night" data-night="' + x.date + '"><div class="n-day">' + label + '</div>' +
         '<div class="n-date">' + mdText(x.date) + '</div>' + Moon.svg(x.ph, glow, 46) +
-        '<div class="n-pct' + (x.chg >= 0.25 ? ' good' : '') + '">' + pct(x.chg) + '</div><div class="n-sub">' + info + '</div></button>';
+        '<div class="n-pct' + (verdict(x.chg).key === 'standout' ? ' good' : '') + '">' + pct(x.chg) + '</div><div class="n-sub">' + info + '</div></button>';
     }).join('');
   }
 

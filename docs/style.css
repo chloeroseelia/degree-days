@@ -38,6 +38,18 @@ h3 {font-size: 1.5rem; margin: 1.4rem 0 0.4rem;}
 .note {font-size: 0.85rem; color: #b7b2a0; margin: 0.4rem 0;}
 a {color: var(--gold);}
 
+/* the night's mood: a warm horizon glow on good nights, a deeper bluer wash on poor ones.
+   app.js sets each layer's opacity from the forecast. */
+.mood {position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: 0; transition: opacity 1.5s ease;}
+.mood-warm {
+  background:
+    radial-gradient(ellipse 90% 45% at 50% 105%, rgba(255,176,110,0.55) 0%, rgba(232,140,150,0.22) 45%, transparent 75%),
+    radial-gradient(ellipse 60% 30% at 20% 100%, rgba(255,150,120,0.25) 0%, transparent 70%);
+}
+.mood-cool {
+  background:
+    radial-gradient(ellipse at 50% 30%, rgba(18,34,110,0.55) 0%, rgba(6,10,40,0.75) 100%);
+}
 .moon-halo {position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; opacity: 0.2;}
 .moon-halo::before {
   content: ""; position: absolute; top: -90px; right: -90px; width: 340px; height: 340px; border-radius: 50%;

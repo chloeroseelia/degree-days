@@ -102,10 +102,12 @@
   const c = e.target.closest ? e.target.closest('.moth-card') : null;
   if(c !== hov){ release(); if(c){ hov = c; gather(c); } }
  });
- let last = performance.now();
+ let last = performance.now(), speed = 1;
  function frame(now){
   const dt = Math.min((now-last)/1000, 0.05); last = now;
   const t = now/1000, c = cfg(), scrollY = window.scrollY;
+  // drift speed follows the forecast (slower on poor nights), easing over about a second and a half
+  speed += ((calm ? 1 : (c.s || 1)) - speed) * Math.min(dt*1.5, 1);
   const n = Math.max(Math.round(c.n*2*BAND/H), 1), bandCount = updateBands(n);
   const pageHeight = Math.max(D.documentElement.scrollHeight, D.body.scrollHeight, H);
   if(hov && !hov.isConnected) release();
@@ -123,8 +125,8 @@
     p.vis += (want - p.vis) * Math.min(dt*1.5, 1);
     if(p.vis < 0.01 && !want) continue;
     p.ang += (Math.random()-0.5) * 1.2 * dt;
-    p.x += Math.cos(p.ang)*p.spd*dt + p.ovx*dt;
-    p.y += Math.sin(p.ang)*p.spd*dt + p.ovy*dt;
+    p.x += Math.cos(p.ang)*p.spd*speed*dt + p.ovx*dt;
+    p.y += Math.sin(p.ang)*p.spd*speed*dt + p.ovy*dt;
     if(p.g && hov){
      const a = p.orb + t*0.5;
      const tx = cx + Math.cos(a)*rw, ty = cy + Math.sin(a)*rh;

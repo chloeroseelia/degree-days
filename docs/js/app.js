@@ -520,7 +520,12 @@
   // ---------------------------------------------------------------- put it all together
    function lights() {
     const c = cur.r.change;
-    window.__ffcfg = {n: clamp(Math.round(15 + 30 * c), 10, 50), b: clamp(0.6 + c, 0.45, 1.0), m: 0};
+    // mood: -1 = poor night, 0 = typical, +1 = standout
+    const mood = clamp(c / 0.4, -1, 1);
+    window.__ffcfg = {n: clamp(Math.round(15 + 30 * c), 10, 50), b: clamp(0.6 + c, 0.45, 1.0), m: 0,
+                      s: 1 + 0.3 * Math.min(mood, 0)};
+    $('#mood-warm').style.opacity = (0.35 * Math.max(mood, 0)).toFixed(3);
+    $('#mood-cool').style.opacity = (0.30 * Math.max(-mood, 0)).toFixed(3);
     $('#moon-halo').style.opacity = (0.05 + 0.35 * cur.moon).toFixed(2);
   }
 

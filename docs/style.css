@@ -281,6 +281,32 @@ details[open] > summary .pick-hint {display: none;}
 }
 @media (max-width: 360px) {.wk-reason {display: none;}}
 
+/* pick a date: the calendar */
+.cal-top {display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.7rem;}
+.cal {display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px;}
+.cal-wd {text-align: center; font-size: 0.7rem; color: var(--muted); padding-bottom: 2px;}
+.cal-day {display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; min-height: 52px;
+  padding: 3px 0; font: inherit; color: var(--ivory); background: rgba(255,255,255,0.025);
+  border: 1px solid rgba(255,214,140,0.08); border-radius: 9px; cursor: pointer;}
+.cal-day:hover:not(:disabled) {border-color: rgba(255,214,140,0.4);}
+.cal-day.fc {border-color: rgba(255,214,140,0.42);}
+.cal-day.on {background: #2a3670; border-color: var(--gold);}
+.cal-day.past {opacity: 0.32; cursor: default;}
+.cal-num {font-size: 0.68rem; color: var(--muted); line-height: 1;}
+.cal-line {font-size: 0.66rem; font-weight: 600; line-height: 1.1; white-space: nowrap;}
+.dk-hi {color: var(--gold);} .dk-mid {color: var(--ivory);} .dk-lo {color: #7f7c6c;}
+@media (max-width: 480px) {.cal-unit {display: none;} .cal {gap: 2px;}}
+.cal-help {display: flex; align-items: center; gap: 0.4rem; font-size: 0.8rem; color: var(--muted); margin: 0.7rem 0 0;}
+.info-btn {width: 18px; height: 18px; padding: 0; border-radius: 50%; border: 1px solid rgba(255,214,140,0.5); background: transparent;
+  color: var(--gold); font: italic 600 0.75rem/1 var(--serif); cursor: pointer;}
+.info-btn[aria-expanded="true"] {background: rgba(255,214,140,0.15);}
+.cal-infobox {font-size: 0.82rem; color: #cfcce0; background: rgba(0,0,0,0.18); border: 1px solid rgba(255,214,140,0.16);
+  border-radius: 10px; padding: 0.5rem 0.7rem; margin-top: 0.4rem;}
+
+/* an outlook night past the forecast */
+.dc-outlook {font-size: 0.88rem; line-height: 1.45; color: #cfcce0; margin: -0.2rem 0.2rem 0.8rem;
+  padding-left: 0.65rem; border-left: 2px solid rgba(255,214,140,0.35);}
+
 /* a brief glow when a new night is chosen */
 #inputs.flash {animation: cardflash 0.5s ease-out;}
 @keyframes cardflash {from {box-shadow: 0 0 0 2px rgba(255,214,140,0.55), 0 0 34px 8px rgba(255,214,140,0.35);}}

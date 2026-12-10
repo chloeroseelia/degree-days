@@ -42,12 +42,32 @@
   const chartW = el => clamp(el.clientWidth || ($('#page').clientWidth - 44), 300, 640);
 
   // ---------------------------------------------------------------- state
-  const S = {date: TODAY, more: false, adjKey: '', fid: 0};
+  const S = {date: TODAY, view: 'week', pm: 0, more: false, adjKey: '', fid: 0, adjusted: false, info: false};
   let species = [], guide = {}, fcDays = null, fcFailed = false, hourly = {};
   let cur = null;  // the numbers for the selected night
 
   const selDate = () => S.date;
 
+  // the calendar covers this month and the next two, from today on
+  function calMonths() {
+    const out = [];
+    for (let k = 0; k < 3; k++) {
+      const i = nowParts.m - 1 + k;
+      out.push({y: nowParts.y + Math.floor(i / 12), m: i % 12 + 1});
+    }
+    return out;
+  }
+  function lastCalDay() {
+    const mo = calMonths()[2];
+    return iso(mo.y, mo.m, new Date(Date.UTC(mo.y, mo.m, 0)).getUTCDate());
+  }
+  const inRange = d => /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= TODAY && d <= lastCalDay() && !isNaN(Date.parse(d));
+  function dateFromHash() {
+    const m = location.hash.match(/night=(\d{4}-\d{2}-\d{2})/);
+    return m && inRange(m[1]) ? m[1] : TODAY;
+  }
+  // an outlook: a night past the forecast, so only the moon is known (unless the user has adjusted conditions)
+  const isOutlook = () => !cur.fc && (fcDays !== null) && !S.adjusted;
 
   // ---------------------------------------------------------------- forecast
   async function fetchForecast() {
@@ -122,34 +142,47 @@
   function compute() {
     const date = selDate(), p = parse(date), n = Model.normals(p.m);
     const key = date + '|' + S.fid + '|' + (fcDays ? 'f' : 'n');
-    if (key !== S.adjKey) { S.adjKey = key; syncSliders(date); }
+    if (key !== S.adjKey) { S.adjKey = key; S.adjusted = false; syncSliders(date); }
     const tempF = +$('#temp').value, cloud = +$('#cloud').value, moon = +$('#moon').value / 100;
     const rainy = $('#rain').checked, normalF = toF(n.temp_c), tAnom = (tempF - normalF) / 1.8;
     const r = Model.change(p.m, tAnom, rainy, cloud - n.cloud, moon);
     cur = {date, p, month: p.m, n, tempF, cloud, moon, rainy, normalF, tAnom, r,
            ph: Moon.phase(p.y, p.m, p.d), fc: fcFor(date)};
+    cur.moonOnly = Model.parts(p.m, 0, false, 0, moon).find(x => x.key === 'moon').effect;
+    cur.shown = isOutlook() ? cur.moonOnly : r.change;   // the number the page shows and the mood follows
   }
 
   // ---------------------------------------------------------------- the top panel
   function renderCard() {
     const {date, p, r, ph} = cur, glow = clamp(0.2 + 0.6 * r.change, 0.05, 1);
-    const title = (date === TODAY ? 'Tonight · ' : '') + longText(date);
-    const sub = Moon.phaseName(ph) + ' · ' + Math.round(Moon.illum(ph) * 100) + '% lit';
+    const title = (date === TODAY ? 'Tonight · ' : '') + longText(date), outlook = isOutlook();
+    const darkH = Sky.nightSky(p.y, p.m, p.d).darkHours;
+    const sub = Moon.phaseName(ph) + ' · ' + Math.round(Moon.illum(ph) * 100) + '% lit' +
+      (outlook ? ' · ' + darkText(darkH, 'hrs') : '');
     const nDays = Math.round((((0.5 - ph) % 1) + 1) % 1 * Moon.SYNODIC);
     let sub2;
     if (date === TODAY) sub2 = nDays === 0 ? 'Full moon tonight' : 'Full moon in ' + nDays + ' day' + (nDays !== 1 ? 's' : '');
     else sub2 = nDays ? 'Next full moon: ' + mdText(addDays(date, nDays)) : 'Full moon';
-    const v = verdict(r.change), standout = v.key === 'standout';
-    const answer = '<div class="dc-answer" aria-live="polite"><div class="dc-verdict">' + v.word + '</div>' +
-      '<div class="dc-pct">' + pct(r.change) + ' <span class="dc-range" title="95% range">· ' + num(r.lo) + ' to ' + num(r.hi) +
-      '</span></div></div>';
+    const v = verdict(r.change), standout = v.key === 'standout' && !outlook;
+    let answer, extra = standout ? '<div class="dc-tip">' + STANDOUT_TIP + '</div>' : '';
+    if (outlook) {
+      answer = '<div class="dc-answer" aria-live="polite"><div class="dc-verdict">Moon only</div>' +
+        '<div class="dc-pct">' + pct(cur.moonOnly) + ' <span class="dc-range">· no weather yet</span></div></div>';
+      const lead = darkH >= 9 ? 'This is one of the darkest nights of the month, a good one to plan around.'
+        : darkH >= 4 ? 'Moonlight for part of the night.' : 'Bright moonlight most of the night.';
+      extra = '<div class="dc-outlook">Outlook, not a forecast. The weather for this night isn\'t known yet, so only the moon counts. ' +
+        lead + ' Check back within a week of the date. To try a what-if, open Adjust conditions: they start at normal for the date.</div>';
+    } else {
+      answer = '<div class="dc-answer" aria-live="polite"><div class="dc-verdict">' + v.word + '</div>' +
+        '<div class="dc-pct">' + pct(r.change) + ' <span class="dc-range" title="95% range">· ' + num(r.lo) + ' to ' + num(r.hi) +
+        '</span></div></div>';
+    }
     $('#inputs').classList.toggle('standout', standout);
     $('#card').innerHTML = '<div class="dcard"><div class="dc-head"><div class="dc-moon">' + Moon.svg(ph, glow, 72) + '</div><div class="dc-text">' +
       '<div class="dc-date">' + title + '</div><div class="dc-sub">' + sub + '</div>' +
       (Moon.phaseName(ph) === 'Full moon' ? '' : '<div class="dc-sub2">' + sub2 + '</div>') + '</div></div>' + answer + '</div>' +
-      (standout ? '<div class="dc-tip">' + STANDOUT_TIP + '</div>' : '') + nightPanel(p, date);
+      extra + nightPanel(p, date);
   }
-
 
   const hourlyKeyAt = ms => Sky.hourKey(ms);
 
@@ -210,19 +243,25 @@
   // ---------------------------------------------------------------- pick a night: the week list and the calendar
   const VCLASS = {quiet: 'v-quiet', typical: 'v-typical', good: 'v-good', standout: 'v-standout'};
   const dayLabel = d => (d === TODAY ? 'Tonight' : dayName(d));
+  // "about 12 hrs of full dark", or "no full dark" when it rounds to nothing
+  function darkText(h, unit) {
+    const n = Math.round(h);
+    if (n === 0) return 'no full dark';
+    return 'about ' + n + ' ' + (unit === 'hrs' ? 'hr' + (n === 1 ? '' : 's') : 'hour' + (n === 1 ? '' : 's')) + ' of full dark';
+  }
 
   function renderPick() {
     const stats = (fcDays || []).map(nightStat);
     // the hint on the drawer's header line when it is closed
     const best = stats.slice().sort((a, b) => b.chg - a.chg)[0];
     $('#pickhint').textContent = best && ['good', 'standout'].includes(verdict(best.chg).key) ? 'This week: ' + (best.date === TODAY ? 'tonight' : dayName(best.date)) + ' looks best' : '';
-    renderWeek(stats);
+    if (S.view === 'week') renderWeek(stats); else renderCal(stats);
   }
 
   function renderWeek(stats) {
     let h;
     if (!fcDays) h = '<p class="note">Loading the forecast…</p>';
-    else if (!stats.length) h = '<p class="note">Couldn\'t reach the forecast service.</p>';
+    else if (!stats.length) h = '<p class="note">Couldn\'t reach the forecast service. You can still look ahead with the calendar.</p>';
     else h = '<div class="wk" role="group" aria-label="The next seven nights">' + stats.map(x => {
       const v = verdict(x.chg), on = x.date === S.date;
       const label = dayLabel(x.date) + ', ' + mdText(x.date) + ': ' + v.word.replace(/[✦✧] /, '') + ', ' + pct(x.chg) + ', ' + x.reason;
@@ -232,12 +271,53 @@
         '<span class="wk-info">' + mdText(x.date) + ' <span class="wk-reason">· ' + x.reason + '</span></span>' +
         '<span class="wk-verdict">' + v.word + '</span><span class="wk-pct">' + pct(x.chg) + '</span></button>';
     }).join('') + '</div>';
+    const last = stats.length ? stats[stats.length - 1].date : null;
+    h += '<p class="wk-more">' + (last ? 'Later than ' + mdText(last) + '? ' : '') +
+      '<button type="button" class="linkish" id="opencal">Open calendar ›</button></p>';
+    $('#pickbody').innerHTML = h;
+  }
+
+  function renderCal(stats) {
+    const months = calMonths(), mo = months[S.pm];
+    const byDate = {}; stats.forEach(x => { byDate[x.date] = x; });
+    let h = '<div class="cal-top"><div class="pills">' + months.map((x, k) =>
+      '<button type="button" class="pill' + (S.pm === k ? ' on' : '') + '" data-pm="' + k + '">' + MONTHS[x.m - 1] + ' ' + x.y + '</button>').join('') +
+      '</div><button type="button" class="linkish" id="backweek">‹ Back to this week</button></div>';
+    h += '<div class="cal" role="group" aria-label="' + FULL_MONTHS[mo.m - 1] + ' ' + mo.y + '">' +
+      DAYS.map(d => '<span class="cal-wd" aria-hidden="true">' + d + '</span>').join('');
+    const firstDow = new Date(Date.UTC(mo.y, mo.m - 1, 1)).getUTCDay(), last = new Date(Date.UTC(mo.y, mo.m, 0)).getUTCDate();
+    for (let i = 0; i < firstDow; i++) h += '<span class="cal-blank"></span>';
+    for (let d = 1; d <= last; d++) {
+      const key = iso(mo.y, mo.m, d), ph = Moon.phase(mo.y, mo.m, d), past = key < TODAY, fc = byDate[key];
+      let line, tip, cls = 'cal-day';
+      if (fc) {
+        const v = verdict(fc.chg);
+        line = '<span class="cal-line ' + VCLASS[v.key] + '">' + pct(fc.chg) + '</span>';
+        tip = mdText(key) + ' · ' + v.word.replace(/[✦✧] /, '') + ', ' + pct(fc.chg) + ' vs. a typical night';
+        cls += ' fc';
+      } else {
+        const dh = Sky.nightSky(mo.y, mo.m, d).darkHours, hr = Math.round(dh);
+        line = '<span class="cal-line ' + (dh >= 9 ? 'dk-hi' : dh >= 4 ? 'dk-mid' : 'dk-lo') + '">' + hr + 'h<span class="cal-unit"> dark</span></span>';
+        tip = mdText(key) + ' · ' + Moon.phaseName(ph).toLowerCase() + ' · ' + darkText(dh, 'hours');
+      }
+      if (past) cls += ' past';
+      if (key === S.date) cls += ' on';
+      h += '<button type="button" class="' + cls + '" data-date="' + key + '"' + (past ? ' disabled' : '') +
+        ' title="' + esc(tip) + '" aria-label="' + esc(tip) + '"' + (key === S.date ? ' aria-pressed="true"' : '') + '>' +
+        '<span class="cal-num">' + d + '</span>' + Moon.svg(ph, 0, 14) + line + '</button>';
+    }
+    h += '</div><p class="cal-help">How to read this <button type="button" class="info-btn" id="calinfo" aria-expanded="' + S.info +
+      '" aria-controls="calinfobox" aria-label="How to read this calendar">i</button></p>' +
+      '<div class="cal-infobox" id="calinfobox"' + (S.info ? '' : ' hidden') + '>Outlined days have a weather forecast: the number is how that ' +
+      'night compares with a typical one. Later days show the hours with no sun or moon up. More is better.</div>';
     $('#pickbody').innerHTML = h;
   }
 
   // choose a night for the whole page
   function selectDate(date, user) {
+    if (!inRange(date)) return;
     S.date = date;
+    if (history.replaceState) history.replaceState(null, '', '#night=' + date);
     const focusedDate = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.date : null;
     renderAll();
     if (focusedDate) { const el = document.querySelector('#pickbody [data-date="' + focusedDate + '"]'); if (el) el.focus(); }
@@ -253,8 +333,10 @@
       el.textContent = 'Using the forecast for ' + mdText(cur.date) + ': ' + bits.join(', ') + '.';
     } else if (fcFailed) el.textContent = "Couldn't reach the forecast service, so conditions start at normal.";
     else if (!fcDays) el.textContent = 'Loading the forecast…';
-    else el.textContent = 'That date is outside the forecast window, so conditions start at normal.';
-    $('#reset').hidden = !fc;
+    else el.textContent = S.adjusted ? 'No forecast reaches this night yet, so these are your what-if conditions.' : '';
+    el.hidden = !el.textContent;
+    $('#reset').hidden = !fc && !S.adjusted;
+    $('#reset').textContent = fc ? 'Reset to forecast' : 'Reset to normal';
     $('#tlabel').textContent = 'Average temperature (°F). Normal is ' + Math.round(cur.normalF) + '°F';
     $('#clabel').textContent = 'Cloud cover (%). Normal is ' + Math.round(cur.n.cloud) + '%';
     $('#tval').textContent = cur.tempF + '°F'; $('#cval').textContent = cur.cloud + '%';
@@ -293,16 +375,26 @@
       '<span class="dchip-pct">' + shown + '</span></span>';
   }
 
+  // on an outlook night only the moon is known, so the weather chips carry no value
+  function unknownChip(x) {
+    const label = {temp: 'Temperature', cloud: 'Cloud', rain: 'Rain'}[x.key];
+    const detail = label + ': no forecast for this night yet';
+    return '<span class="dchip zero" title="' + detail + '" aria-label="' + detail + '" role="listitem">' +
+      '<span class="dchip-label">' + label + '</span><span class="dchip-pct">—</span></span>';
+  }
+
   function renderResult() {
     const {p, tAnom, rainy, cloud, n, moon} = cur, monthName = FULL_MONTHS[cur.month - 1];
     const parts = Model.parts(p.m, tAnom, rainy, cloud - n.cloud, moon)
       .sort((a, b) => Math.abs(b.effect) - Math.abs(a.effect));
-    const said = Explain.sentence({parts, tempAnom: tAnom, cloudAnom: cloud - n.cloud, moon,
-      cool: Model.isCool(cur.month), monthName, tonight: cur.date === TODAY});
-    const t = cur.r.change, tr = Math.round(t * 100);
+    const outlook = isOutlook();
+    const said = outlook ? Explain.outlook({parts, moon})
+      : Explain.sentence({parts, tempAnom: tAnom, cloudAnom: cloud - n.cloud, moon,
+        cool: Model.isCool(cur.month), monthName, tonight: cur.date === TODAY});
+    const t = cur.shown, tr = Math.round(t * 100);
     $('#result').innerHTML = '<div class="panel drivers"><h3>What\'s driving it</h3>' +
       '<p class="dr-say">' + said + '</p>' +
-      '<div class="dchips" role="list">' + parts.map(driverChip).join('') + '</div>' +
+      '<div class="dchips" role="list">' + (outlook ? parts.slice().sort((a, b) => (b.key === 'moon') - (a.key === 'moon')) : parts).map(x => (outlook && x.key !== 'moon' ? unknownChip(x) : driverChip(x))).join('') + '</div>' +
       '<div class="dr-total"><span>Total</span><span class="dr-total-pct ' + (tr > 0 ? 'up' : tr < 0 ? 'down' : 'zero') +
       '" title="The factors multiply rather than add, so they may not sum exactly.">' + (tr === 0 ? '0%' : pct(t)) + '</span></div>' +
       '<p class="note">Compared with a dry, half-moon night at ' + monthName + '\'s usual temperature and cloud. ' +
@@ -592,7 +684,7 @@
 
   // ---------------------------------------------------------------- put it all together
    function lights() {
-    const c = cur.r.change;
+    const c = cur.shown;
     // mood: -1 = poor night, 0 = typical, +1 = standout
     const mood = clamp(c / 0.4, -1, 1);
     window.__ffcfg = {n: clamp(Math.round(15 + 30 * c), 10, 50), b: clamp(0.6 + c, 0.45, 1.0), m: 0,
@@ -611,6 +703,18 @@
     document.addEventListener('click', e => {
       const t = e.target.closest('button'); if (!t || t.disabled) return;
       if (t.dataset.date) selectDate(t.dataset.date, true);
+      else if (t.dataset.pm !== undefined) { S.pm = +t.dataset.pm; renderPick(); }
+      else if (t.id === 'opencal') {
+        S.view = 'cal';
+        S.pm = Math.max(calMonths().findIndex(x => S.date.startsWith(iso(x.y, x.m, 1).slice(0, 8))), 0);
+        renderPick();
+        const f = document.querySelector('#pickbody .cal-day.on, #pickbody .cal-day:not(.past)'); if (f) f.focus();
+      }
+      else if (t.id === 'backweek') {
+        S.view = 'week'; renderPick();
+        const f = document.querySelector('#pickbody .wk-row.on, #pickbody .wk-row'); if (f) f.focus();
+      }
+      else if (t.id === 'calinfo') { S.info = !S.info; renderPick(); $('#calinfo').focus(); }
       else if (t.dataset.details) openDetails(t.dataset.details);
       else if (t.id === 'reset') { S.fid++; renderAll(); }
       else if (t.id === 'more') { S.more = !S.more; renderMoths(); }
@@ -621,20 +725,25 @@
         if (cur) { renderHours(); renderWhy(); }
       }
     });
-    // arrow keys move between the week rows
+    // arrow keys move between the week rows and the calendar days
     document.addEventListener('keydown', e => {
       const t = e.target, keys = {ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1};
       if (!(e.key in keys) || !t.closest) return;
       let list = null, step = keys[e.key];
       if (t.closest('.wk')) list = [...document.querySelectorAll('#pickbody .wk-row')];
+      else if (t.closest('.cal')) {
+        list = [...document.querySelectorAll('#pickbody .cal-day:not(:disabled)')];
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') step *= 7;
+      }
       if (!list) return;
       const i = list.indexOf(t); if (i < 0) return;
       const j = clamp(i + step, 0, list.length - 1);
       e.preventDefault(); list[j].focus();
     });
     ['temp', 'cloud', 'moon', 'rain'].forEach(id => $('#' + id).addEventListener('input', () => {
-      compute(); renderCard(); renderNote(); renderResult(); renderMoths(); renderWhy(); lights();
+      compute(); S.adjusted = true; renderCard(); renderNote(); renderResult(); renderMoths(); renderWhy(); lights();
     }));
+    window.addEventListener('hashchange', () => { const d = dateFromHash(); if (d !== S.date) selectDate(d, true); });
     let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (cur) { renderHours(); renderWhy(); } }, 150); });
     $('#q').addEventListener('input', renderMoths);
     $('#grp').addEventListener('change', renderMoths);
@@ -646,11 +755,16 @@
     Model.load(model); species = sp; guide = gd;
     const groups = [...new Set(species.map(s => s.group))].sort();
     $('#grp').innerHTML = ['All groups'].concat(groups).map(g => '<option>' + esc(g) + '</option>').join('');
+    S.date = dateFromHash();
+    const mi = calMonths().findIndex(x => S.date.startsWith(iso(x.y, x.m, 1).slice(0, 8)));
+    S.pm = Math.max(mi, 0);
     setupLearn(); setupEvents(); renderAll();
     try {
       const f = await fetchForecast();
       fcDays = f.days; hourly = f.hourly;
     } catch (err) { fcFailed = true; fcDays = []; }
+    // a linked night past the forecast opens the calendar
+    if (S.date !== TODAY && !fcFor(S.date)) S.view = 'cal';
     renderAll();
   }
   start();

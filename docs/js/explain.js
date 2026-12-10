@@ -53,5 +53,14 @@
     return out.join(' ');
   }
 
-  root.Explain = {sentence, size};
+  // a night past the forecast: only the moon is known
+  function outlook(o) {
+    const m = o.parts.find(p => p.key === 'moon'), sz = size(m.effect);
+    const moonSays = sz === 'none' ? 'The moon is about half lit, so it makes little difference.'
+      : m.effect > 0 ? cap(o.moon <= 0.1 ? 'a new moon' : 'a dark moon') + ' helps a little.'
+      : 'A bright moon takes a little off.';
+    return "The weather for this night isn't known yet, so only the moon counts. " + moonSays;
+  }
+
+  root.Explain = {sentence, outlook, size};
 })(typeof window !== 'undefined' ? window : globalThis);

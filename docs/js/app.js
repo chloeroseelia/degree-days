@@ -332,16 +332,7 @@
   }
 
   function renderNote() {
-    const fc = cur.fc, el = $('#fcnote');
-    if (fc) {
-      const bits = [Math.round(toF(fc.tempC)) + '°F average'];
-      if (fc.cloud !== null) bits.push(Math.round(fc.cloud) + '% cloud');
-      bits.push((fc.precip || 0) >= 1 ? 'rain' : 'no rain');
-      el.textContent = 'Using the forecast for ' + mdText(cur.date) + ': ' + bits.join(', ') + '.';
-    } else if (fcFailed) el.textContent = "Couldn't reach the forecast service, so conditions start at normal.";
-    else if (!fcDays) el.textContent = 'Loading the forecast…';
-    else el.textContent = S.adjusted ? 'No forecast reaches this night yet, so these are your what-if conditions.' : '';
-    el.hidden = !el.textContent;
+    const fc = cur.fc;
     $('#reset').hidden = !fc && !S.adjusted;
     $('#reset').textContent = fc ? 'Reset to forecast' : 'Reset to normal';
     $('#tlabel').textContent = 'Average temperature (°F). Normal is ' + Math.round(cur.normalF) + '°F';

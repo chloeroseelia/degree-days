@@ -22,15 +22,9 @@
 
   <section class="panel" id="inputs">
     <div id="card"></div>
-    <div class="chips" id="chips"></div>
-    <details id="pick">
-      <summary>Pick a date</summary>
-      <div class="drawer">
-        <div class="rv-title">Choose a month, then a night</div>
-        <div class="pills" id="months"></div>
-        <div class="pills nights-pills" id="days"></div>
-        <p class="note" id="standout"></p>
-      </div>
+    <details id="pick" open>
+      <summary>Pick a date <span class="pick-hint" id="pickhint"></span></summary>
+      <div class="drawer" id="pickbody"></div>
     </details>
     <p class="note" id="fcnote">Loading the forecast…</p>
     <details id="adj">
@@ -62,9 +56,6 @@
       <div id="hours"></div>
       <p class="note" id="hournote"></p>
     </div>
-    <h3>The next seven nights</h3>
-    <div id="nights" class="nights"></div>
-    <p class="note">Forecast from Open-Meteo, with the real moon phase for each night. Tap a night to see it above.</p>
   </section>
 
   <section class="tabpane" id="tab-moths" hidden>

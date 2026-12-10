@@ -313,6 +313,13 @@
     $('#pickbody').innerHTML = h;
   }
 
+  // a night inside the forecast opens on the week list; one past it opens on the calendar, at its month
+  function viewFor(date) {
+    if (!fcDays || fcFor(date) || date === TODAY) { S.view = 'week'; return; }
+    S.view = 'cal';
+    S.pm = Math.max(calMonths().findIndex(x => date.startsWith(iso(x.y, x.m, 1).slice(0, 8))), 0);
+  }
+
   // choose a night for the whole page
   function selectDate(date, user) {
     if (!inRange(date)) return;
@@ -753,7 +760,8 @@
     ['temp', 'cloud', 'moon', 'rain'].forEach(id => $('#' + id).addEventListener('input', () => {
       compute(); S.adjusted = true; renderCard(); renderNote(); renderResult(); renderMoths(); renderWhy(); lights();
     }));
-    window.addEventListener('hashchange', () => { const d = dateFromHash(); if (d !== S.date) selectDate(d, true); });
+    // a link opened in a tab that already shows the page
+    window.addEventListener('hashchange', () => { const d = dateFromHash(); if (d !== S.date) { viewFor(d); selectDate(d, true); } });
     let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (cur) { renderHours(); renderWhy(); } }, 150); });
     $('#q').addEventListener('input', renderMoths);
     $('#grp').addEventListener('change', renderMoths);
@@ -773,8 +781,7 @@
       const f = await fetchForecast();
       fcDays = f.days; hourly = f.hourly;
     } catch (err) { fcFailed = true; fcDays = []; }
-    // a linked night past the forecast opens the calendar
-    if (S.date !== TODAY && !fcFor(S.date)) S.view = 'cal';
+    viewFor(S.date);
     renderAll();
   }
   start();

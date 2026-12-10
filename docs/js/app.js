@@ -511,7 +511,7 @@
   // ---------------------------------------------------------------- put it all together
    function lights() {
     const c = cur.r.change;
-    window.__ffcfg = {n: clamp(Math.round(50 + 90 * c), 36, 160), b: clamp(0.6 + c, 0.45, 1.0), m: 0};
+    window.__ffcfg = {n: clamp(Math.round(15 + 30 * c), 10, 50), b: clamp(0.6 + c, 0.45, 1.0), m: 0};
     $('#moon-halo').style.opacity = (0.05 + 0.35 * cur.moon).toFixed(2);
   }
 

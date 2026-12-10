@@ -23,7 +23,7 @@
   });
  }
  resize(); window.addEventListener('resize', resize);
- function cfg(){ return window.__ffcfg || {n:20, b:0.8, m:0}; }
+ function cfg(){ return window.__ffcfg || {n:7, b:0.8, m:0}; }
  const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  const PAL = [[255,246,214],[255,214,140],[255,184,102],[245,170,140],[255,230,170]];
  const BAND = 1000, bands = [];

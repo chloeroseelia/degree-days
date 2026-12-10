@@ -7,6 +7,8 @@
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const FULL_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September',
+                       'October', 'November', 'December'];
   const z2 = n => String(n).padStart(2, '0');
 
   // ---------------------------------------------------------------- dates as 'YYYY-MM-DD'
@@ -28,10 +30,10 @@
 
   // One set of verdict levels, used everywhere a night gets a label.
   function verdict(c) {
-    if (c >= 0.25) return {key: 'standout', word: '✦ Standout', desc: 'Better than a typical day this month'};
-    if (c >= 0.10) return {key: 'good', word: '✧ Good', desc: 'A little better than a typical day this month'};
-    if (c >= -0.10) return {key: 'typical', word: 'Typical', desc: 'About a typical day for this month'};
-    return {key: 'quiet', word: 'Quiet', desc: 'Below a typical day this month'};
+    if (c >= 0.25) return {key: 'standout', word: '✦ Standout'};
+    if (c >= 0.10) return {key: 'good', word: '✧ Good'};
+    if (c >= -0.10) return {key: 'typical', word: 'Typical'};
+    return {key: 'quiet', word: 'Quiet'};
   }
   const STANDOUT_TIP = 'Worth setting up a light and a white sheet.';
   const toF = c => c * 9 / 5 + 32;
@@ -236,15 +238,51 @@
   }
 
   // ---------------------------------------------------------------- forecast tab
+  // what's driving the forecast: a plain sentence, one chip per factor, and the total
+  function driverChip(x) {
+    const monthName = FULL_MONTHS[cur.month - 1], r = Math.round(x.effect * 100), shown = r === 0 ? '0%' : pct(x.effect);
+    let label, detail;
+    if (x.key === 'temp') {
+      const dF = Math.round(cur.tempF - cur.normalF);
+      label = dF === 0 ? 'Normal temp' : Math.abs(dF) + '°F ' + (dF > 0 ? 'warmer' : 'colder');
+      detail = (dF === 0 ? 'Normal temperature for ' + monthName : Math.abs(dF) + '°F ' + (dF > 0 ? 'warmer' : 'colder') +
+        ' than normal for ' + monthName) + ': ' + cur.tempF + '°F vs ' + Math.round(cur.normalF) + '°F normal' +
+        (Model.isCool(cur.month) ? '' : ' (temperature barely matters this time of year)');
+    } else if (x.key === 'cloud') {
+      const now = Math.round(cur.cloud), usual = Math.round(cur.n.cloud);
+      label = r === 0 ? 'Usual cloud' : now < usual ? 'Clear sky' : 'Cloudy';
+      detail = (now < usual ? 'Clearer than usual' : now > usual ? 'Cloudier than usual' : 'Usual cloud cover') +
+        ': ' + now + '% cloud vs ' + usual + '% normal';
+    } else if (x.key === 'moon') {
+      const lit = Math.round(cur.moon * 100);
+      label = lit === 0 ? 'New moon' : lit === 100 ? 'Full moon' : 'Moon ' + lit + '% lit';
+      detail = label + ', compared with a half moon';
+    } else {
+      label = cur.rainy ? 'Rain' : 'No rain';
+      detail = cur.rainy ? 'Rain expected (1 mm or more)' : 'No rain expected';
+    }
+    detail += ', ' + shown;
+    const sign = r === 0 ? 'zero' : x.effect > 0 ? 'up' : 'down';
+    const w = r === 0 ? 0 : clamp(Math.abs(x.effect) / 0.15 * 40, 6, 40);
+    return '<span class="dchip ' + sign + '" title="' + esc(detail) + '" aria-label="' + esc(detail) + '" role="listitem">' +
+      '<span class="dchip-label">' + label + '</span>' + (w ? '<span class="dchip-bar" style="width:' + w.toFixed(0) + 'px"></span>' : '') +
+      '<span class="dchip-pct">' + shown + '</span></span>';
+  }
+
   function renderResult() {
-    const c = cur.r.change, v = verdict(c);
-    $('#result').innerHTML = '<div class="result-card">' +
-      '<div class="result-verdict">' + v.word + '</div><div class="result-number">' + pct(c) + '</div>' +
-      '<div class="result-label">' + v.desc + '</div>' +
-      '<div class="result-range">95% range: ' + pct(cur.r.lo) + ' to ' + pct(cur.r.hi) + '</div>' +
-      (v.key === 'standout' ? '<div class="result-note">' + STANDOUT_TIP + '</div>' : '') + '</div>';
-    $('#resultnote').textContent = 'Compared with a dry day in the same month with normal temperature and cloud cover. ' +
-      'The range shows how sure the model is about these conditions. A single night varies more.';
+    const {p, tAnom, rainy, cloud, n, moon} = cur, monthName = FULL_MONTHS[cur.month - 1];
+    const parts = Model.parts(p.m, tAnom, rainy, cloud - n.cloud, moon)
+      .sort((a, b) => Math.abs(b.effect) - Math.abs(a.effect));
+    const said = Explain.sentence({parts, tempAnom: tAnom, cloudAnom: cloud - n.cloud, moon,
+      cool: Model.isCool(cur.month), monthName, tonight: cur.date === TODAY});
+    const t = cur.r.change, tr = Math.round(t * 100);
+    $('#result').innerHTML = '<div class="panel drivers"><h3>What\'s driving it</h3>' +
+      '<p class="dr-say">' + said + '</p>' +
+      '<div class="dchips" role="list">' + parts.map(driverChip).join('') + '</div>' +
+      '<div class="dr-total"><span>Total</span><span class="dr-total-pct ' + (tr > 0 ? 'up' : tr < 0 ? 'down' : 'zero') +
+      '" title="The factors multiply rather than add, so they may not sum exactly.">' + (tr === 0 ? '0%' : pct(t)) + '</span></div>' +
+      '<p class="note">Compared with a dry, half-moon night at ' + monthName + '\'s usual temperature and cloud. ' +
+      'Single nights vary more.</p></div>';
   }
 
   function renderHours() {

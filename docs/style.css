@@ -229,7 +229,9 @@ dialog h3 {margin-top: 0;}
 @media (max-width: 560px) {.dlg-grid {grid-template-columns: 1fr;}}
 dialog img {width: 100%; border-radius: 12px;}
 .credit {font-size: 0.78rem; opacity: 0.75; margin-top: 0.4rem;}
-.how {margin-top: 1.2rem;}
+.how {margin-top: 1.6rem;}
+.how h3 {margin-top: 0;}
+.how p {color: #d9d3c0;}
 
 @media (prefers-reduced-motion: reduce) {* {transition: none !important;}}
 

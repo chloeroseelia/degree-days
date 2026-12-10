@@ -43,10 +43,9 @@
   </section>
 
   <div class="tabs" role="tablist" id="tabs">
-    <button role="tab" data-tab="now" class="on">Forecast</button>
-    <button role="tab" data-tab="moths">Moths</button>
-    <button role="tab" data-tab="learn">Learn</button>
-    <button role="tab" data-tab="why">Why</button>
+    <button role="tab" data-tab="now" class="on" aria-selected="true" aria-controls="tab-now">Forecast</button>
+    <button role="tab" data-tab="moths" aria-selected="false" aria-controls="tab-moths" tabindex="-1">Moths</button>
+    <button role="tab" data-tab="about" aria-selected="false" aria-controls="tab-about" tabindex="-1">About</button>
   </div>
 
   <section class="tabpane" id="tab-now">
@@ -68,9 +67,7 @@
     <div id="cards" class="cards"></div>
     <button class="small" id="more" type="button"></button>
     <p class="note">Most often photographed in this month, 2020-2025. This is not a count of how many moths there are.</p>
-  </section>
 
-  <section class="tabpane" id="tab-learn" hidden>
     <h3>Moth of the night</h3>
     <div id="mon"></div>
     <h3>Tiny field guide</h3>
@@ -79,23 +76,22 @@
     <div id="famview" class="famview"></div>
   </section>
 
-  <section class="tabpane" id="tab-why" hidden>
+  <section class="tabpane" id="tab-about" hidden>
     <div class="panel" id="graph">
       <h3 id="whyhead"></h3>
       <div id="tempchart"></div>
       <p class="note">The glowing dot is your current forecast, and the soft band is its 95% range. Dotted lines mark a typical day and this month's normal temperature. Rain, cloud and moon are held at your settings.</p>
       <p id="coolnote"></p>
     </div>
-    <details class="how">
-      <summary>How does this work?</summary>
-      <div class="drawer">
-        <p>The forecast number comes from a regression model trained on iNaturalist moth sightings in the Dallas-Fort Worth area from 2020 to 2025, matched with daily weather from Open-Meteo. It predicts each day's share of all iNaturalist observations that were moths, after removing City Nature Challenge and National Moth Week days. Temperature is the daily average, not the high.</p>
-        <p>The range is a 95% confidence range for the model's estimate. It allows for neighboring days being alike. A single night varies more than the range shows.</p>
-        <p>The moth cards rank the 80 most-photographed moths by how often each was photographed in the chosen month. In the cool months, a warm spell shifts the ranking toward the following month's moths and a cold snap shifts it back. The size of that shift (about 4 to 5 days per °C) is an assumption, not a fitted value. Photos in the details pop-up come from iNaturalist and are shown only when they carry an open license, with the photographer's credit.</p>
-        <p>The dark window is the part of the night when the sun is more than 6 degrees below the horizon and the moon is below it too. Sun and moon positions are worked out from standard astronomy formulas for central Dallas-Fort Worth, accurate to a couple of minutes. The best hour is the middle of the warmest three hours after dusk in the hourly forecast. That is a rule of thumb: the model only looks at whole days.</p>
-        <p>The drifting lights and moon glow are decoration: more and brighter lights mean a better forecast. The lights drift along the page, move away from your cursor, and a few gather around a card when you hover it. Sightings reflect observer behavior as well as moth activity, so treat everything here as a statistical estimate, not a guarantee.</p>
-      </div>
-    </details>
+    <div class="how">
+      <h3>How does this work?</h3>
+      <p>The forecast number comes from a regression model trained on iNaturalist moth sightings in the Dallas-Fort Worth area from 2020 to 2025, matched with daily weather from Open-Meteo. It predicts each day's share of all iNaturalist observations that were moths, after removing City Nature Challenge and National Moth Week days. Temperature is the daily average, not the high.</p>
+      <p>Pick a date lists the next seven nights from the Open-Meteo forecast, with the real moon phase for each. Past the forecast, the calendar shows an outlook instead: only the moon is known that far ahead, so each day shows its hours of full darkness, and the card shows the moon's effect alone.</p>
+      <p>The range is a 95% confidence range for the model's estimate. It allows for neighboring days being alike. A single night varies more than the range shows.</p>
+      <p>The moth cards rank the 80 most-photographed moths by how often each was photographed in the chosen month. In the cool months, a warm spell shifts the ranking toward the following month's moths and a cold snap shifts it back. The size of that shift (about 4 to 5 days per °C) is an assumption, not a fitted value. Photos in the details pop-up come from iNaturalist and are shown only when they carry an open license, with the photographer's credit.</p>
+      <p>The dark window is the part of the night when the sun is more than 6 degrees below the horizon and the moon is below it too. Sun and moon positions are worked out from standard astronomy formulas for central Dallas-Fort Worth, accurate to a couple of minutes. The best hour is the middle of the warmest three hours after dusk in the hourly forecast. That is a rule of thumb: the model only looks at whole days.</p>
+      <p>The drifting lights and moon glow are decoration: more and brighter lights mean a better forecast. The lights drift along the page, move away from your cursor, and a few gather around a card when you hover it. Sightings reflect observer behavior as well as moth activity, so treat everything here as a statistical estimate, not a guarantee.</p>
+    </div>
   </section>
 
   <footer class="site-foot">

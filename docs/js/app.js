@@ -627,7 +627,7 @@
     }).catch(() => { if (monKey === s.sci) $('#mon-story').textContent = "Couldn't reach iNaturalist for the story right now."; });
   }
 
-  // ---------------------------------------------------------------- learn and why tabs
+  // ---------------------------------------------------------------- field guide (Moths tab) and the About tab
   function setupLearn() {
     $('#guidenote').textContent = guide.FIELD_GUIDE_NOTE || '';
     const fams = [...new Set(species.map(s => s.family))].filter(f => guide.FIELD_GUIDE && guide.FIELD_GUIDE[f]).sort();
@@ -699,6 +699,16 @@
     renderHours(); renderMoths(); renderMon(); renderWhy(); lights();
   }
 
+  function showTab(name, focus) {
+    document.querySelectorAll('#tabs button').forEach(b => {
+      const on = b.dataset.tab === name;
+      b.classList.toggle('on', on); b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1;
+      if (on && focus) b.focus();
+    });
+    document.querySelectorAll('.tabpane').forEach(p => { p.hidden = p.id !== 'tab-' + name; });
+    if (cur) { renderHours(); renderWhy(); }
+  }
+
   function setupEvents() {
     document.addEventListener('click', e => {
       const t = e.target.closest('button'); if (!t || t.disabled) return;
@@ -719,13 +729,9 @@
       else if (t.id === 'reset') { S.fid++; renderAll(); }
       else if (t.id === 'more') { S.more = !S.more; renderMoths(); }
       else if (t.id === 'dlgclose') $('#dlg').close();
-      else if (t.closest('#tabs')) {
-        document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b === t));
-        document.querySelectorAll('.tabpane').forEach(p => { p.hidden = p.id !== 'tab-' + t.dataset.tab; });
-        if (cur) { renderHours(); renderWhy(); }
-      }
+      else if (t.closest('#tabs')) showTab(t.dataset.tab);
     });
-    // arrow keys move between the week rows and the calendar days
+    // arrow keys move between the week rows, the calendar days and the tabs
     document.addEventListener('keydown', e => {
       const t = e.target, keys = {ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1};
       if (!(e.key in keys) || !t.closest) return;
@@ -734,6 +740,10 @@
       else if (t.closest('.cal')) {
         list = [...document.querySelectorAll('#pickbody .cal-day:not(:disabled)')];
         if (e.key === 'ArrowDown' || e.key === 'ArrowUp') step *= 7;
+      } else if (t.closest('#tabs')) {
+        const tabs = [...document.querySelectorAll('#tabs button')], i = tabs.indexOf(t);
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); showTab(tabs[(i + step + tabs.length) % tabs.length].dataset.tab, true); }
+        return;
       }
       if (!list) return;
       const i = list.indexOf(t); if (i < 0) return;

@@ -151,7 +151,8 @@
     const y = p.y - scrollY;
     if(y < -r || y > H+r) continue;
     const col = p.col, rgb = col[0] + ',' + col[1] + ',' + col[2];
-    const ctx = (p.front || p.g) ? cF : cB;
+    // every light stays behind the cards, except the few gathering around a hovered moth card
+    const ctx = p.g ? cF : cB;
     const g = ctx.createRadialGradient(p.x, y, 0, p.x, y, r);
     g.addColorStop(0, 'rgba(255,248,226,' + a + ')');
     g.addColorStop(0.3, 'rgba(' + rgb + ',' + (a*0.5) + ')');

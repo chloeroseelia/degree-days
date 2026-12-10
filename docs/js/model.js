@@ -1,0 +1,29 @@
+/* The moth forecast model. It uses the five numbers that change when you move away from
+   the baseline day, which is a dry day in the same month with normal temperature and
+   cloud cover and a half moon. Everything else (the month, the year) cancels out. */
+(function (root) {
+  'use strict';
+  let M = null;
+
+  function load(model) { M = model; }
+
+  function change(month, tempAnomC, rainy, cloudAnom, moon) {
+    const cool = M.cool_months.indexOf(month) >= 0 ? 1 : 0;
+    const x = [tempAnomC, tempAnomC * cool, rainy ? 1 : 0, cloudAnom, moon - 0.5];
+    let d = 0, v = 0;
+    for (let i = 0; i < 5; i++) {
+      d += M.coefs[i] * x[i];
+      for (let j = 0; j < 5; j++) v += x[i] * M.cov[i][j] * x[j];
+    }
+    const se = Math.sqrt(Math.max(v, 0));
+    return {change: Math.exp(d) - 1, lo: Math.exp(d - M.z * se) - 1, hi: Math.exp(d + M.z * se) - 1};
+  }
+
+  const isCool = month => M.cool_months.indexOf(month) >= 0;
+  const normals = month => M.normals[String(month)];
+  const shiftFor = (month, tempAnomC) =>
+    isCool(month) ? Math.max(-1, Math.min(1, M.shift_per_c * tempAnomC)) : 0;
+
+  root.Model = {load, change, isCool, normals, shiftFor,
+                get months() { return M.months; }, get tests() { return M.tests; }};
+})(typeof window !== 'undefined' ? window : globalThis);

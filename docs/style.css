@@ -253,3 +253,9 @@ dialog img {width: 100%; border-radius: 12px;}
 .mon-grid img {width: 100%; border-radius: 12px;}
 .mon-name {font-family: var(--serif); font-size: 1.7rem; font-weight: 600; color: var(--gold); line-height: 1.1;}
 .mon-sub {font-size: 0.8rem; color: var(--muted); margin: 0.2rem 0 0.6rem;}
+
+/* footer: on every tab, under a gold hairline like the one under the tabs */
+.site-foot {margin-top: 2.6rem; padding-top: 1rem; border-top: 1px solid rgba(255,214,140,0.16);
+  text-align: center; font-size: 0.8rem; color: var(--muted); line-height: 1.6;}
+.site-foot a {color: #e6d3a8; text-decoration-color: rgba(255,214,140,0.4); text-underline-offset: 2px;}
+.site-foot a:hover {color: var(--gold);}
